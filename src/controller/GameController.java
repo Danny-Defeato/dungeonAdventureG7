@@ -49,6 +49,7 @@ public class GameController implements PropertyChangeListener {
         myView.getRoomPanel().setMoveAction(this::move);
         myView.getRoomPanel().setPotionActions(this::useHealingPotion,
                 this::useVisionPotion);
+        myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
         myView.getRoomPanel().showMessage("You are at the entrance. Find the four pillars!");
         refreshView();
     }
