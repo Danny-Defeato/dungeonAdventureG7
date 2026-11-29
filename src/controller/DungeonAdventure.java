@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.swing.SwingUtilities;
 import src.model.Dungeon;
 import src.model.DungeonBuilder;
+import src.model.GameModel;
 import src.model.Hero;
 import src.model.MonsterFactory;
 import src.model.SQLiteDatabase;
@@ -35,10 +36,11 @@ public final class DungeonAdventure {
             final MonsterFactory factory = new MonsterFactory(db);
             final Dungeon dungeon = new DungeonBuilder(factory, new Random()).build();
             final Hero hero = new Warrior("Gristle");   // TODO: use the New Game screen
+            final GameModel model = new GameModel(hero, dungeon, new Random());
 
             // View and controller.
             final GameView view = new GameView();
-            new GameController(view, hero, dungeon);
+            new GameController(view, model);
             view.setVisible(true);
         });
     }
