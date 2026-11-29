@@ -4,6 +4,7 @@ import java.util.Random;
 import javax.swing.SwingUtilities;
 import src.model.Dungeon;
 import src.model.DungeonBuilder;
+import src.model.GameModel;
 import src.model.Hero;
 import src.model.HeroFactory;
 import src.model.MonsterFactory;
@@ -23,7 +24,7 @@ import src.view.NewGameDialog;
  * (SRS FR-MNU-2). See {@link GameView#HIDDEN_VIEW_SHORTCUT}.</p>
  *
  * @author Group 7 (Liiban Isse)
- * @version 0.1
+ * @version 0.2
  */
 public final class DungeonAdventure {
 
@@ -46,14 +47,16 @@ public final class DungeonAdventure {
             final Hero hero = new HeroFactory().create(newGame.getHeroType(),
                     newGame.getHeroName());
 
-            // Model: database -> monster factory -> dungeon builder -> dungeon.
+            // Model: database -> monster factory -> dungeon builder -> dungeon,
+            // then GameModel holds the hero and dungeon and runs the rules.
             final SQLiteDatabase db = new SQLiteDatabase(SQLiteDatabase.DEFAULT_URL);
             final MonsterFactory factory = new MonsterFactory(db);
             final Dungeon dungeon = new DungeonBuilder(factory, new Random()).build();
+            final GameModel model = new GameModel(hero, dungeon, new Random());
 
             // View and controller.
             final GameView view = new GameView();
-            new GameController(view, hero, dungeon);
+            new GameController(view, model);
             view.setVisible(true);
         });
     }
