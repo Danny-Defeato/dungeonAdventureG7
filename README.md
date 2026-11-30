@@ -432,3 +432,27 @@ ISSUES
 
  
 ISSUES
+
+# Group 7 Iteration 5 (Nov 23 - Nov 29, 2026)
+
+## Alex Douk
+
+## John Nguyen
+
+# #Nathan Chiu
+
+## Liiban Isse
+LIIBAN ISSE (4 hours)
+- GameModel hookup (2h): GameController now uses John's GameModel. move()
+  calls GameModel.move(), and the controller listens for the model's "room"
+  event to refresh the panels (Observer pattern). Resolved merge conflicts
+  with the teammate's New Game dialog and hidden dungeon view.
+- Keyboard controls (2h): arrow keys and W/A/S/D move the hero using key
+  bindings in GameView; they call the same move() as the buttons.
+ 
+ISSUES
+- Merge conflicts in DungeonAdventure and GameController because a teammate
+  changed the same files; fixed by combining both versions.
+- The GUI doesn't react to battles, game over or winning yet. Next iteration:
+  battle panel, game over and win dialogs, and Save/Load menus.
+
