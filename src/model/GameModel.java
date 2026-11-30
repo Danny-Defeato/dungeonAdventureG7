@@ -5,21 +5,28 @@ import java.beans.PropertyChangeSupport;
 import java.util.Random;
 
 /**
- * The rules of one game in progress: the hero, the dungeon and what happens
- * when the hero walks into a room. It never touches the GUI. Instead, it tells
- * listeners (the view) when something changes, using
- * {@link PropertyChangeSupport} (Observer).
+ * /**
+ * The model of the game in progress. Holds the hero and the dungeon, handles
+ * moving and battling, and notifies listeners such as the view of changes.
  *
  * <p>When the hero enters a room with a monster, a {@link Battle} starts. The
- * hero cannot move until the battle is over.
+ * hero cannot move until the battle is over. The game ends when the hero
+ * faints, or when the hero is in the exit room with all four pillars and no
+ * monster left to fight.
  *
  * @author Group 7 (John Nguyen)
- * @version 0.2
+ * @version 0.3
  */
 public class GameModel {
 
     /** The property fired when the hero moves into a room. The new value is the room. */
     public static final String ROOM_PROPERTY = "room";
+
+    /**
+     * The property fired once when the game ends. The new value is true if the
+     * hero won and false if the hero lost.
+     */
+    public static final String GAME_OVER_PROPERTY = "gameOver";
 
     /** The hero the player controls. */
     private final Hero myHero;
@@ -42,8 +49,11 @@ public class GameModel {
     /** True while the hero is in a battle. */
     private boolean myInBattle;
 
-    /** True once the hero has fainted. */
+    /** True once the game has ended, because the hero fainted or won. */
     private boolean myGameOver;
+
+    /** True if the game ended because the hero reached the exit with all the pillars. */
+    private boolean myGameWon;
 
     /**
      * Creates a game with the hero standing in the dungeon's entrance.
@@ -65,6 +75,7 @@ public class GameModel {
         myBattle = null;
         myInBattle = false;
         myGameOver = false;
+        myGameWon = false;
     }
 
     /**
@@ -95,12 +106,21 @@ public class GameModel {
     }
 
     /**
-     * Tells whether the hero has fainted.
+     * Tells whether the game has ended, because the hero fainted or won.
      *
      * @return true if the game is over
      */
     public boolean isGameOver() {
         return myGameOver;
+    }
+
+    /**
+     * Tells whether the hero won the game.
+     *
+     * @return true if the hero reached the exit with all the pillars
+     */
+    public boolean isGameWon() {
+        return myGameWon;
     }
 
     /**
@@ -118,7 +138,8 @@ public class GameModel {
 
     /**
      * Moves the hero through a door and tells the listeners about the new
-     * room. If the room has a monster, a battle starts. Nothing happens if the
+     * room. If the room has a monster, a battle starts. If the room is the exit
+     * and the hero has all the pillars, the game is won. Nothing happens if the
      * room has no door that way, if a battle is in progress, or if the game
      * is over.
      *
@@ -132,15 +153,23 @@ public class GameModel {
         if (!myInBattle && !myGameOver) {
             final Room room = myDungeon.moveHero(theDirection);
             if (room != null) {
-                // TODO: apply the room's items (potions, pillars, pits). The
-                //       items in a room with a monster should wait until the
-                //       hero wins. A pit can also make the hero faint.
                 if (room.getMonster() != null) {
                     myCurrentMonster = room.getMonster();
                     myBattle = new Battle(myHero, myCurrentMonster, myRng);
                     myInBattle = true;
                 }
+                // TODO (room items): if !myInBattle, use the room's items here
+                // (potions, pillars, pits), before the "room" event so the
+                // view shows the new hero stats, and before checkForWin so
+                // a pillar in the exit room counts. If a room has a
+                // monster, its items wait until the hero wins (see
+                // battleRound). A pit that makes the hero faint should
+                // call endGame(false). Tell the view what happened, for
+                // example with a "message" event.
                 mySupport.firePropertyChange(ROOM_PROPERTY, null, room);
+                if (!myInBattle) {
+                    checkForWin(room);
+                }
             }
         }
     }
@@ -158,8 +187,9 @@ public class GameModel {
 
     /**
      * Plays one battle round with the action the player chose. If the hero
-     * wins, the monster is removed from the room. If the hero faints, the game
-     * is over.
+     * wins, the monster is removed from the room, and the hero wins the game
+     * if this is the exit room and the hero has all the pillars. If the hero
+     * faints, the game is over.
      *
      * @param theAction what the player chose for the hero, not null
      * @return the battle log for the round, one event per line
@@ -178,13 +208,40 @@ public class GameModel {
             myInBattle = false;
             myBattle = null;
             if (myHero.isAlive()) {
-                myDungeon.getHeroRoom().setMonster(null);
+                final Room room = myDungeon.getHeroRoom();
+                room.setMonster(null);
                 myCurrentMonster = null;
+                // TODO (room items): use the room's items here, before
+                // checkForWin, and add what they did to the log.
+                checkForWin(room);
             } else {
-                myGameOver = true;
+                endGame(false);
             }
         }
         return log;
+    }
+
+    /**
+     * Ends the game with a win if the hero is in the exit room with all four
+     * pillars. The room must have no monster left to fight.
+     *
+     * @param theRoom the room the hero is in
+     */
+    private void checkForWin(final Room theRoom) {
+        if (!myGameOver && theRoom.hasExit() && myHero.hasAllPillars()) {
+            endGame(true);
+        }
+    }
+
+    /**
+     * Ends the game and tells the listeners, once, how it ended.
+     *
+     * @param theWon true if the hero won, false if the hero lost
+     */
+    private void endGame(final boolean theWon) {
+        myGameOver = true;
+        myGameWon = theWon;
+        mySupport.firePropertyChange(GAME_OVER_PROPERTY, null, theWon);
     }
 
     // TODO (from the UML): createMemento(): GameMemento and restore(theMemento).
