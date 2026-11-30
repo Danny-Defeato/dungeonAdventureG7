@@ -16,19 +16,22 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
 import javax.swing.WindowConstants;
+import src.model.Difficulty;
 
 /**
  * The new-game dialog (SRS 3.1, FR-NEW-1 to FR-NEW-3). It introduces the game,
  * asks for the hero's name and lets the player pick Warrior, Priestess or
- * Thief, each shown with its statistics and special skill. The dialog is
+ * Thief, each shown with its statistics and special skill. The player also
+ * picks a difficulty (extra credit, SRS 3.12). The dialog is
  * modal: {@link #showDialog()} waits until the player clicks Start or closes
  * the dialog.
  *
  * <p>The dialog only collects the player's choices. The caller creates the
- * hero from them with the HeroFactory.</p>
+ * hero from them with the HeroFactory and passes the difficulty to the
+ * DungeonBuilder.</p>
  *
  * @author Group 7 (Alex Douk)
- * @version 0.1
+ * @version 0.2
  */
 public class NewGameDialog extends JDialog {
 
@@ -37,6 +40,9 @@ public class NewGameDialog extends JDialog {
 
     /** The hero class selected when the dialog opens. */
     private static final String DEFAULT_TYPE = "Warrior";
+
+    /** The difficulty selected when the dialog opens. */
+    public static final Difficulty DEFAULT_DIFFICULTY = Difficulty.MEDIUM;
 
     /** The width of the name field in columns. */
     private static final int NAME_COLUMNS = 20;
@@ -49,6 +55,9 @@ public class NewGameDialog extends JDialog {
 
     /** The space between parts of the dialog in pixels. */
     private static final int GAP = 8;
+
+    /** Converts a chance such as 0.15 to a percentage. */
+    private static final int PERCENT = 100;
 
     /** The introduction shown at the top of the dialog (FR-NEW-1). */
     private static final String INTRO_TEXT = "<html><body style='width:480px'>"
@@ -69,6 +78,9 @@ public class NewGameDialog extends JDialog {
 
     /** The radio buttons for the hero classes, keyed by class name. */
     private final Map<String, JRadioButton> myTypeButtons = new LinkedHashMap<>();
+
+    /** The radio buttons for the difficulty levels, keyed by level. */
+    private final Map<Difficulty, JRadioButton> myDifficultyButtons = new LinkedHashMap<>();
 
     /** Whether the player clicked Start with a valid name. */
     private boolean myConfirmed;
@@ -152,6 +164,22 @@ public class NewGameDialog extends JDialog {
     }
 
     /**
+     * Returns the difficulty the player selected.
+     *
+     * @return the selected difficulty
+     */
+    public Difficulty getDifficulty() {
+        Difficulty selected = DEFAULT_DIFFICULTY;
+        for (final Map.Entry<Difficulty, JRadioButton> entry
+                : myDifficultyButtons.entrySet()) {
+            if (entry.getValue().isSelected()) {
+                selected = entry.getKey();
+            }
+        }
+        return selected;
+    }
+
+    /**
      * Builds one card per hero class, each with a radio button and the
      * class's statistics (FR-NEW-3).
      *
@@ -178,13 +206,49 @@ public class NewGameDialog extends JDialog {
     }
 
     /**
-     * Builds the name field and the Start button. Pressing Enter in the name
-     * field also starts the game.
+     * Builds one radio button per difficulty level. Each button's tooltip
+     * describes the level.
      *
-     * @return the panel holding the name field and the button
+     * @return the panel holding the difficulty buttons
+     */
+    private JPanel createDifficultyPanel() {
+        final JPanel panel = new JPanel();
+        panel.add(new JLabel("Difficulty:"));
+        final ButtonGroup group = new ButtonGroup();
+        for (final Difficulty level : Difficulty.values()) {
+            final JRadioButton button = new JRadioButton(level.getDisplayName());
+            button.setSelected(level == DEFAULT_DIFFICULTY);
+            button.setToolTipText(describe(level));
+            group.add(button);
+            myDifficultyButtons.put(level, button);
+            panel.add(button);
+        }
+        return panel;
+    }
+
+    /**
+     * Describes a difficulty level for its tooltip.
+     *
+     * @param theLevel the level to describe
+     * @return a short description of the level
+     */
+    static String describe(final Difficulty theLevel) {
+        return theLevel.getSize() + " x " + theLevel.getSize() + " dungeon, "
+                + Math.round(theLevel.getMonsterChance() * PERCENT) + "% monsters, "
+                + Math.round(theLevel.getPotionChance() * PERCENT) + "% potions, "
+                + Math.round(theLevel.getPitChance() * PERCENT) + "% pits (up to "
+                + theLevel.getPitMaxDamage() + " damage)";
+    }
+
+    /**
+     * Builds the difficulty buttons, the name field and the Start button.
+     * Pressing Enter in the name field also starts the game.
+     *
+     * @return the panel holding the difficulty, the name field and the button
      */
     private JPanel createBottomPanel() {
         final JPanel bottom = new JPanel(new BorderLayout(GAP, GAP));
+        bottom.add(createDifficultyPanel(), BorderLayout.NORTH);
         final JPanel namePanel = new JPanel();
         namePanel.add(new JLabel("Hero name (1 to " + MAX_NAME_LENGTH + " characters):"));
         namePanel.add(myNameField);
