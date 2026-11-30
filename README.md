@@ -440,6 +440,9 @@ ISSUES
 ## John Nguyen
 
 ## Nathan Chiu
+- DAT - 59: implemented the interaction of room items with hero in the move
+  method. Additionally, implemented message firing for logs of the
+  interaction between the room item and hero (5h).
 
 ## Liiban Isse
 LIIBAN ISSE (4 hours)
