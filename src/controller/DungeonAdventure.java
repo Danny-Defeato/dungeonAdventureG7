@@ -13,7 +13,8 @@ import src.view.GameView;
 import src.view.NewGameDialog;
 
 /**
- * Starts Dungeon Adventure: asks for the hero's name and class in the
+ * Starts Dungeon Adventure: asks for the hero's name, class and the
+ * difficulty in the
  * new-game dialog, builds the model, the window and the controller and
  * connects them.
  *
@@ -51,7 +52,8 @@ public final class DungeonAdventure {
             // then GameModel holds the hero and dungeon and runs the rules.
             final SQLiteDatabase db = new SQLiteDatabase(SQLiteDatabase.DEFAULT_URL);
             final MonsterFactory factory = new MonsterFactory(db);
-            final Dungeon dungeon = new DungeonBuilder(factory, new Random()).build();
+            final Dungeon dungeon = new DungeonBuilder(factory, new Random())
+                    .setDifficulty(newGame.getDifficulty()).build();
             final GameModel model = new GameModel(hero, dungeon, new Random());
 
             // View and controller.
