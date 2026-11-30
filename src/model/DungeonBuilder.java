@@ -170,7 +170,7 @@ public class DungeonBuilder {
             theRoom.addItem(new VisionPotion());
         }
         if (myRng.nextDouble() < ITEM_CHANCE) {
-            theRoom.addItem(new Pit());
+            theRoom.addItem(new Pit(Pit.DEFAULT_MAX_DAMAGE));
         }
     }
 
