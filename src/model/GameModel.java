@@ -6,12 +6,15 @@ import java.util.Random;
 
 /**
  * The rules of one game in progress: the hero, the dungeon and what happens
- * when the hero walks into a room. It never touches the GUI. Instead it tells
+ * when the hero walks into a room. It never touches the GUI. Instead, it tells
  * listeners (the view) when something changes, using
  * {@link PropertyChangeSupport} (Observer).
  *
+ * <p>When the hero enters a room with a monster, a {@link Battle} starts. The
+ * hero cannot move until the battle is over.
+ *
  * @author Group 7 (John Nguyen)
- * @version 0.1
+ * @version 0.2
  */
 public class GameModel {
 
@@ -32,6 +35,9 @@ public class GameModel {
 
     /** The monster in the room the hero is in, or null. */
     private Monster myCurrentMonster;
+
+    /** The battle in progress, or null. */
+    private Battle myBattle;
 
     /** True while the hero is in a battle. */
     private boolean myInBattle;
@@ -56,6 +62,7 @@ public class GameModel {
         myRng = theRng;
         mySupport = new PropertyChangeSupport(this);
         myCurrentMonster = null;
+        myBattle = null;
         myInBattle = false;
         myGameOver = false;
     }
@@ -111,7 +118,9 @@ public class GameModel {
 
     /**
      * Moves the hero through a door and tells the listeners about the new
-     * room. Nothing happens if the room has no door that way.
+     * room. If the room has a monster, a battle starts. Nothing happens if the
+     * room has no door that way, if a battle is in progress, or if the game
+     * is over.
      *
      * @param theDirection the way to move, not null
      * @throws IllegalArgumentException if the direction is null
@@ -120,16 +129,63 @@ public class GameModel {
         if (theDirection == null) {
             throw new IllegalArgumentException("direction must not be null");
         }
-        final Room room = myDungeon.moveHero(theDirection);
-        if (room != null) {
-            // TODO: handle the room the hero entered: apply its items (potions,
-            //       pillars, pits), start a battle if it has a monster, and
-            //       end the game if the hero faints.
-            // TODO: do not let the hero move during a battle or after fainting.
-            mySupport.firePropertyChange(ROOM_PROPERTY, null, room);
+        if (!myInBattle && !myGameOver) {
+            final Room room = myDungeon.moveHero(theDirection);
+            if (room != null) {
+                // TODO: apply the room's items (potions, pillars, pits). The
+                //       items in a room with a monster should wait until the
+                //       hero wins. A pit can also make the hero faint.
+                if (room.getMonster() != null) {
+                    myCurrentMonster = room.getMonster();
+                    myBattle = new Battle(myHero, myCurrentMonster, myRng);
+                    myInBattle = true;
+                }
+                mySupport.firePropertyChange(ROOM_PROPERTY, null, room);
+            }
         }
     }
 
-    // TODO (from the UML): heroAttack(): String, createMemento(): GameMemento
-    //      and restore(theMemento).
+    /**
+     * Plays one battle round in which the hero attacks. This is the same as
+     * calling {@link #battleRound(Battle.Action)} with ATTACK.
+     *
+     * @return the battle log for the round, one event per line
+     * @throws IllegalStateException if there is no battle in progress
+     */
+    public String heroAttack() {
+        return battleRound(Battle.Action.ATTACK);
+    }
+
+    /**
+     * Plays one battle round with the action the player chose. If the hero
+     * wins, the monster is removed from the room. If the hero faints, the game
+     * is over.
+     *
+     * @param theAction what the player chose for the hero, not null
+     * @return the battle log for the round, one event per line
+     * @throws IllegalArgumentException if the action is null
+     * @throws IllegalStateException if there is no battle in progress
+     */
+    public String battleRound(final Battle.Action theAction) {
+        if (theAction == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        if (!myInBattle) {
+            throw new IllegalStateException("there is no battle in progress");
+        }
+        final String log = myBattle.playRound(theAction);
+        if (myBattle.isOver()) {
+            myInBattle = false;
+            myBattle = null;
+            if (myHero.isAlive()) {
+                myDungeon.getHeroRoom().setMonster(null);
+                myCurrentMonster = null;
+            } else {
+                myGameOver = true;
+            }
+        }
+        return log;
+    }
+
+    // TODO (from the UML): createMemento(): GameMemento and restore(theMemento).
 }
