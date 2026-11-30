@@ -17,6 +17,8 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import src.model.Dungeon;
+import java.util.function.Consumer;
+import src.model.Direction;
 
 /**
  * The main window of Dungeon Adventure. It holds the menu bar, the dungeon
@@ -60,6 +62,8 @@ public class GameView extends JFrame {
     private static final String MAP_LEGEND =
             "  @ hero   i entrance   O exit   A E I P pillars   "
                     + "H healing   V vision   X pit   M multiple";
+    /** Start of the names of the movement actions in the window's action map. */
+    private static final String MOVE_ACTION_PREFIX = "move";
 
     /** Shows the hero's information. */
     private final HeroPanel myHeroPanel = new HeroPanel();
@@ -116,6 +120,46 @@ public class GameView extends JFrame {
             @Override
             public void actionPerformed(final ActionEvent theEvent) {
                 theAction.run();
+            }
+        });
+    }
+
+    /**
+     * Lets the arrow keys and W, A, S, D move the hero (SRS 3.3).
+     *
+     * @param theAction receives the direction of the key that was pressed
+     * @throws IllegalArgumentException if theAction is null
+     */
+    public void setKeyMoveAction(final Consumer<Direction> theAction) {
+        if (theAction == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        bindMoveKey(KeyEvent.VK_UP, Direction.NORTH, theAction);
+        bindMoveKey(KeyEvent.VK_W, Direction.NORTH, theAction);
+        bindMoveKey(KeyEvent.VK_DOWN, Direction.SOUTH, theAction);
+        bindMoveKey(KeyEvent.VK_S, Direction.SOUTH, theAction);
+        bindMoveKey(KeyEvent.VK_RIGHT, Direction.EAST, theAction);
+        bindMoveKey(KeyEvent.VK_D, Direction.EAST, theAction);
+        bindMoveKey(KeyEvent.VK_LEFT, Direction.WEST, theAction);
+        bindMoveKey(KeyEvent.VK_A, Direction.WEST, theAction);
+    }
+
+    /**
+     * Connects one key to moving in one direction.
+     *
+     * @param theKeyCode the key, such as KeyEvent.VK_UP
+     * @param theDirection the direction that key moves
+     * @param theAction receives the direction when the key is pressed
+     */
+    private void bindMoveKey(final int theKeyCode, final Direction theDirection,
+                             final Consumer<Direction> theAction) {
+        final String name = MOVE_ACTION_PREFIX + theDirection.name();
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW)
+                .put(KeyStroke.getKeyStroke(theKeyCode, 0), name);
+        getRootPane().getActionMap().put(name, new AbstractAction() {
+            @Override
+            public void actionPerformed(final ActionEvent theEvent) {
+                theAction.accept(theDirection);
             }
         });
     }

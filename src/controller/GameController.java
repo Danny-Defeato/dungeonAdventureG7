@@ -47,6 +47,7 @@ public class GameController implements PropertyChangeListener {
         myModel = theModel;
         myModel.addPropertyChangeListener(this);
         myView.getRoomPanel().setMoveAction(this::move);
+        myView.setKeyMoveAction(this::move);
         myView.getRoomPanel().setPotionActions(this::useHealingPotion,
                 this::useVisionPotion);
         myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
