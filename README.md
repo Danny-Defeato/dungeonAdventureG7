@@ -451,6 +451,20 @@ ISSUES
 - The UML needs Difficulty, setDifficulty() and applyTo(hero, rng) (DAT-43).
   
 ## John Nguyen
+- DAT-55: Hooked up Battle to GameModel (3h). When the hero walks into a
+  room with a monster, a battle starts and the hero can't move until it's
+  over. Added heroAttack(), battleRound(action) and isInBattle(). The monster
+  is removed from the room once the hero wins.
+- DAT-56: Win condition and gameOver event (2h). You win by reaching the exit
+  with all four pillars and no monster left, and you lose if the hero faints.
+  GameModel fires "gameOver" once, and the new value is true for a win and
+  false for a loss. Nathan did the room items part (DAT-59).
+
+ISSUES
+- Memento (save/load) needs to be done.
+- UML and SRS still need updating (DAT-43).
+- Thinking of ways we can improve on the current GUI, but first priority is
+  getting the game in working order as per project specs.
 
 ## Nathan Chiu
 - DAT - 59: implemented the interaction of room items with hero in the move
