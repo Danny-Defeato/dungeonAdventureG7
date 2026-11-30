@@ -40,9 +40,9 @@ first use and is git-ignored.
 ## Starting a game
 
 Run `src.controller.DungeonAdventure`. The New Game dialog asks for the hero's
-name (1 to 20 characters, spaces around it are removed) and a class (Warrior,
-Priestess or Thief, each shown with its statistics and special skill). Closing
-the dialog ends the program.
+name (1 to 20 characters), a class (Warrior, Priestess or Thief) and a
+difficulty (Easy 4x4, Medium 5x5 or Hard 7x7). Closing the dialog ends the
+program.
 
 ## Hidden dungeon view (for testing and grading)
 
