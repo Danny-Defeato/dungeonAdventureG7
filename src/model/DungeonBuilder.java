@@ -22,11 +22,15 @@ import java.util.Random;
  * of a pit (FR-GEN-4), so one room can hold several. Pillar rooms hold only
  * their pillar, so the pillar's letter always shows on the map.
  *
+ * <p>{@link #setDifficulty(Difficulty)} changes the size, the monster, potion
+ * and pit chances and the pit damage at once. Without it the builder uses
+ * {@link Difficulty#MEDIUM}, which matches the values above.
+ *
  * <p>All randomness comes from the injected {@link Random}, so a fixed seed
  * gives the same dungeon.
  *
  * @author Group 7 (Alex Douk)
- * @version 0.2
+ * @version 0.3
  */
 public class DungeonBuilder {
 
@@ -72,6 +76,9 @@ public class DungeonBuilder {
     /** The number of columns of the dungeon to build. */
     private int myCols = DEFAULT_SIZE;
 
+    /** The difficulty whose chances and pit damage are used. */
+    private Difficulty myDifficulty = Difficulty.MEDIUM;
+
     /**
      * Creates a builder.
      *
@@ -105,6 +112,24 @@ public class DungeonBuilder {
         }
         myRows = theRows;
         myCols = theCols;
+        return this;
+    }
+
+    /**
+     * Sets the difficulty. This also sets the size to the difficulty's size;
+     * call {@link #setSize(int, int)} afterwards to use a different size.
+     *
+     * @param theDifficulty the difficulty to build, not null
+     * @return this builder
+     * @throws IllegalArgumentException if theDifficulty is null
+     */
+    public DungeonBuilder setDifficulty(final Difficulty theDifficulty) {
+        if (theDifficulty == null) {
+            throw new IllegalArgumentException("difficulty must not be null");
+        }
+        myDifficulty = theDifficulty;
+        myRows = theDifficulty.getSize();
+        myCols = theDifficulty.getSize();
         return this;
     }
 
@@ -154,7 +179,7 @@ public class DungeonBuilder {
             placeItems(all.get(i));
         }
         for (int i = FIRST_ORDINARY_INDEX; i < all.size(); i++) {
-            if (myRng.nextDouble() < MONSTER_CHANCE) {
+            if (myRng.nextDouble() < myDifficulty.getMonsterChance()) {
                 all.get(i).setMonster(myMonsterFactory.createRandom(myRng, false));
             }
         }
@@ -163,14 +188,14 @@ public class DungeonBuilder {
 
     /** Each of a healing potion, a vision potion and a pit is placed independently. */
     private void placeItems(final Room theRoom) {
-        if (myRng.nextDouble() < ITEM_CHANCE) {
+        if (myRng.nextDouble() < myDifficulty.getPotionChance()) {
             theRoom.addItem(new HealthPotion());
         }
-        if (myRng.nextDouble() < ITEM_CHANCE) {
+        if (myRng.nextDouble() < myDifficulty.getPotionChance()) {
             theRoom.addItem(new VisionPotion());
         }
-        if (myRng.nextDouble() < ITEM_CHANCE) {
-            theRoom.addItem(new Pit(Pit.DEFAULT_MAX_DAMAGE));
+        if (myRng.nextDouble() < myDifficulty.getPitChance()) {
+            theRoom.addItem(new Pit(myDifficulty.getPitMaxDamage()));
         }
     }
 

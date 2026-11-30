@@ -3,8 +3,10 @@ package src.view;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+import src.model.Difficulty;
 import src.model.HeroFactory;
 
 /**
@@ -57,5 +59,18 @@ class NewGameDialogTest {
             assertEquals("  Zed  ".trim(),
                     new HeroFactory().create(type, "  Zed  ").getName());
         }
+    }
+
+    @Test
+    void mediumIsSelectedByDefault() {
+        assertEquals(Difficulty.MEDIUM, NewGameDialog.DEFAULT_DIFFICULTY);
+    }
+
+    @Test
+    void difficultyDescriptionNamesSizeMonstersAndPitDamage() {
+        final String text = NewGameDialog.describe(Difficulty.HARD);
+        assertTrue(text.startsWith(Difficulty.HARD.getSize() + " x "), text);
+        assertTrue(text.contains("25% monsters"), text);
+        assertTrue(text.contains(Difficulty.HARD.getPitMaxDamage() + " damage"), text);
     }
 }
