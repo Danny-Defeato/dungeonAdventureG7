@@ -436,7 +436,20 @@ ISSUES
 # Group 7 Iteration 5 (Nov 23 - Nov 29, 2026)
 
 ## Alex Douk
+- Pit follows the UML (0.5h): Pit now takes its maximum damage in the
+  constructor, Pit(maxDamage). The default is 20, as in the SRS.
+- Difficulty levels, extra credit (3h): Easy (4x4), Medium (5x5) and Hard
+  (7x7) buttons in the new-game dialog. Harder levels have more monsters and
+  pits and fewer potions. Built with DungeonBuilder.setDifficulty() (Builder
+  pattern). Medium is the same as the old default. 11 new tests, 147 passing.
 
+ISSUES
+- The difficulty branch depended on the Pit branch, so the Pit PR had to be
+  merged first.
+- Needed a one-line change in DungeonAdventure (Liiban's file) to pass the
+  difficulty to the builder.
+- The UML needs Difficulty, setDifficulty() and applyTo(hero, rng) (DAT-43).
+  
 ## John Nguyen
 
 ## Nathan Chiu
