@@ -439,7 +439,7 @@ ISSUES
 
 ## John Nguyen
 
-## #Nathan Chiu
+## Nathan Chiu
 
 ## Liiban Isse
 LIIBAN ISSE (4 hours)
