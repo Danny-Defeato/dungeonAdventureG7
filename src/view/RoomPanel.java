@@ -125,6 +125,16 @@ public class RoomPanel extends JPanel {
         myEastButton.setEnabled(theRoom.hasDoor(Direction.EAST));
         myWestButton.setEnabled(theRoom.hasDoor(Direction.WEST));
     }
+    /**
+     * Disables all four direction buttons, during a battle or after the
+     * game has ended.
+     */
+    public void disableDirections() {
+        myNorthButton.setEnabled(false);
+        mySouthButton.setEnabled(false);
+        myEastButton.setEnabled(false);
+        myWestButton.setEnabled(false);
+    }
 
     /**
      * Shows a message about what just happened.

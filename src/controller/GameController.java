@@ -3,10 +3,13 @@ package src.controller;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Random;
+import javax.swing.SwingUtilities;
+import src.model.Battle;
 import src.model.Direction;
 import src.model.Dungeon;
 import src.model.GameModel;
 import src.model.Hero;
+import src.model.Monster;
 import src.view.GameView;
 
 /**
@@ -15,7 +18,7 @@ import src.view.GameView;
  * so it can update the window whenever the game changes.
  *
  * @author Group 7 (Liiban Isse)
- * @version 0.3
+ * @version 0.4
  */
 public class GameController implements PropertyChangeListener {
 
@@ -32,8 +35,8 @@ public class GameController implements PropertyChangeListener {
     private final Random myRandom = new Random();
 
     /**
-     * Creates the controller, connects the buttons, starts listening to the
-     * model and shows the starting state in the window.
+     * Creates the controller, connects the buttons and keys, starts listening
+     * to the model and shows the starting state in the window.
      *
      * @param theView the game window
      * @param theModel the game model
@@ -50,6 +53,10 @@ public class GameController implements PropertyChangeListener {
         myView.setKeyMoveAction(this::move);
         myView.getRoomPanel().setPotionActions(this::useHealingPotion,
                 this::useVisionPotion);
+        myView.getBattlePanel().setActions(
+                () -> playBattleRound(Battle.Action.ATTACK),
+                () -> playBattleRound(Battle.Action.SPECIAL),
+                () -> playBattleRound(Battle.Action.POTION));
         myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
         myView.getRoomPanel().showMessage("You are at the entrance. Find the four pillars!");
         refreshView();
@@ -72,10 +79,65 @@ public class GameController implements PropertyChangeListener {
      */
     @Override
     public void propertyChange(final PropertyChangeEvent theEvent) {
-        if (GameModel.ROOM_PROPERTY.equals(theEvent.getPropertyName())) {
+        final String property = theEvent.getPropertyName();
+        if (GameModel.ROOM_PROPERTY.equals(property)) {
+            enterRoom();
+        } else if (GameModel.MESSAGE_PROPERTY.equals(property)) {
+            myView.getRoomPanel().showMessage((String) theEvent.getNewValue());
+            refreshView();
+        } else if (GameModel.GAME_OVER_PROPERTY.equals(property)) {
+            final boolean won = (Boolean) theEvent.getNewValue();
+            refreshView();
+            // Show the dialog after the current click has finished updating the screen.
+            SwingUtilities.invokeLater(() -> endGame(won));
+        }
+    }
+
+    /**
+     * Updates the window after the hero enters a room: starts showing a battle
+     * if the room has a monster, otherwise hides the battle panel.
+     */
+    private void enterRoom() {
+        if (myModel.isInBattle()) {
+            final Monster monster = myModel.getDungeon().getHeroRoom().getMonster();
+            myView.getBattlePanel().clearLog();
+            myView.getBattlePanel().appendLog("A " + monster.getName() + " attacks!");
+            myView.getBattlePanel().setButtonsEnabled(true);
+            myView.setBattleVisible(true);
+            myView.getRoomPanel().showMessage("A monster blocks your way. Fight!");
+        } else {
+            myView.setBattleVisible(false);
             myView.getRoomPanel().showMessage("You entered a new room.");
+        }
+        refreshView();
+    }
+
+    /**
+     * Plays one battle round with the player's chosen action and shows the
+     * result in the battle log.
+     *
+     * @param theAction attack, special skill or healing potion
+     */
+    private void playBattleRound(final Battle.Action theAction) {
+        if (myModel.isInBattle()) {
+            final String log = myModel.battleRound(theAction);
+            myView.getBattlePanel().appendLog(log);
+            if (!myModel.isInBattle()) {
+                myView.getBattlePanel().setButtonsEnabled(false);
+            }
             refreshView();
         }
+    }
+
+    /**
+     * Shows how the game ended, then the whole dungeon (SRS 3.9).
+     *
+     * @param theWon true if the hero won
+     */
+    private void endGame(final boolean theWon) {
+        myView.getBattlePanel().setButtonsEnabled(false);
+        myView.showGameOver(theWon);
+        myView.showHiddenDungeon(myModel.getDungeon());
     }
 
     /**
@@ -123,7 +185,8 @@ public class GameController implements PropertyChangeListener {
     }
 
     /**
-     * Shows the current hero, room, map and potion buttons in the window.
+     * Shows the current hero, room, map, potions and battle in the window.
+     * Movement is disabled during a battle and after the game ends.
      */
     private void refreshView() {
         final Hero hero = myModel.getHero();
@@ -133,5 +196,13 @@ public class GameController implements PropertyChangeListener {
         myView.getMapPanel().showDungeon(dungeon);
         myView.getRoomPanel().setPotionsEnabled(hero.getHealingPotions() > 0,
                 hero.getVisionPotions() > 0);
+        if (myModel.isInBattle() || myModel.isGameOver()) {
+            myView.getRoomPanel().disableDirections();
+        }
+        final Monster monster = dungeon.getHeroRoom().getMonster();
+        if (myModel.isInBattle() && monster != null) {
+            myView.getBattlePanel().showMonster(monster);
+            myView.getBattlePanel().setPotionEnabled(hero.getHealingPotions() > 0);
+        }
     }
 }
