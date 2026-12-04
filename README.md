@@ -486,3 +486,9 @@ ISSUES
 - The GUI doesn't react to battles, game over or winning yet. Next iteration:
   battle panel, game over and win dialogs, and Save/Load menus.
 
+
+
+
+
+## Nathan Chiu
+- DAT - 61: Added Music and volume slider for the game.
