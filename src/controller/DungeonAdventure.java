@@ -11,6 +11,7 @@ import src.model.MonsterFactory;
 import src.model.SQLiteDatabase;
 import src.view.GameView;
 import src.view.NewGameDialog;
+import src.model.MusicPlayer;
 
 /**
  * Starts Dungeon Adventure: asks for the hero's name, class and the
@@ -28,6 +29,9 @@ import src.view.NewGameDialog;
  * @version 0.2
  */
 public final class DungeonAdventure {
+
+    /** The background music file, relative to the project folder. */
+    private static final String MUSIC_FILE = "first_beat.wav";
 
     /** Prevents creating DungeonAdventure objects; only main is used. */
     private DungeonAdventure() {
@@ -59,6 +63,9 @@ public final class DungeonAdventure {
             // View and controller.
             final GameView view = new GameView();
             new GameController(view, model);
+            final MusicPlayer music = new MusicPlayer(MUSIC_FILE);
+            view.setVolumeAction(music::setVolume);
+            music.play();
             view.setVisible(true);
         });
     }
