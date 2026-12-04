@@ -38,6 +38,15 @@ public class GameView extends JFrame {
 
     /** The name of the hidden view action in the window's action map. */
     private static final String HIDDEN_VIEW_ACTION = "showHiddenDungeonView";
+    /** Title of the end-of-game dialog. */
+    private static final String GAME_OVER_TITLE = "Game Over";
+
+    /** Text shown when the hero wins. */
+    private static final String WIN_TEXT =
+            "You Win! You found all four Pillars of OO and escaped the dungeon!";
+
+    /** Text shown when the hero loses. */
+    private static final String LOSE_TEXT = "Your hero has fainted. Game over.";
 
     /** The width of the window in pixels. */
     private static final int WINDOW_WIDTH = 1100;
@@ -73,6 +82,8 @@ public class GameView extends JFrame {
 
     /** Shows the dungeon map. */
     private final MapPanel myMapPanel = new MapPanel();
+    /** Shows the battle, only while one is in progress. */
+    private final BattlePanel myBattlePanel = new BattlePanel();
 
     /**
      * Creates the main window with its menu bar and its two areas: the map
@@ -99,6 +110,8 @@ public class GameView extends JFrame {
         sideArea.setPreferredSize(new Dimension(SIDE_PANEL_WIDTH, 0));
         sideArea.add(myHeroPanel, BorderLayout.NORTH);
         sideArea.add(myRoomPanel, BorderLayout.CENTER);
+        sideArea.add(myBattlePanel, BorderLayout.SOUTH);
+        myBattlePanel.setVisible(false);
         add(sideArea, BorderLayout.EAST);
     }
 
@@ -198,6 +211,35 @@ public class GameView extends JFrame {
      */
     public MapPanel getMapPanel() {
         return myMapPanel;
+    }
+    /**
+     * Returns the battle panel so the controller can update it.
+     *
+     * @return the battle panel
+     */
+    public BattlePanel getBattlePanel() {
+        return myBattlePanel;
+    }
+
+    /**
+     * Shows or hides the battle panel. It is shown only during a battle.
+     *
+     * @param theVisible whether the battle panel is shown
+     */
+    public void setBattleVisible(final boolean theVisible) {
+        myBattlePanel.setVisible(theVisible);
+        revalidate();
+        repaint();
+    }
+    /**
+     * Shows the end-of-game dialog (SRS 3.9).
+     *
+     * @param theWon true if the hero won, false if the hero lost
+     */
+    public void showGameOver(final boolean theWon) {
+        final String text = theWon ? WIN_TEXT : LOSE_TEXT;
+        JOptionPane.showMessageDialog(this, text, GAME_OVER_TITLE,
+                JOptionPane.INFORMATION_MESSAGE);
     }
 
     /**
