@@ -19,6 +19,9 @@ import javax.swing.KeyStroke;
 import src.model.Dungeon;
 import java.util.function.Consumer;
 import src.model.Direction;
+import java.io.File;
+import javax.swing.JFileChooser;
+import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * The main window of Dungeon Adventure. It holds the menu bar, the dungeon
@@ -47,6 +50,16 @@ public class GameView extends JFrame {
 
     /** Text shown when the hero loses. */
     private static final String LOSE_TEXT = "Your hero has fainted. Game over.";
+    /** File extension for saved games (SRS 3.15). */
+    private static final String SAVE_EXTENSION = "dsav";
+
+    /** Description of saved game files in the file chooser. */
+    private static final String SAVE_DESCRIPTION = "Dungeon Adventure saves (*.dsav)";
+    /** File > Save Game. */
+    private final JMenuItem mySaveItem = new JMenuItem("Save Game");
+
+    /** File > Load Game. */
+    private final JMenuItem myLoadItem = new JMenuItem("Load Game");
 
     /** The width of the window in pixels. */
     private static final int WINDOW_WIDTH = 1100;
@@ -241,6 +254,71 @@ public class GameView extends JFrame {
         JOptionPane.showMessageDialog(this, text, GAME_OVER_TITLE,
                 JOptionPane.INFORMATION_MESSAGE);
     }
+    /**
+     * Sets what happens when File > Save Game and File > Load Game are chosen.
+     *
+     * @param theSave runs when Save Game is chosen
+     * @param theLoad runs when Load Game is chosen
+     * @throws IllegalArgumentException if either action is null
+     */
+    public void setSaveLoadActions(final Runnable theSave, final Runnable theLoad) {
+        if (theSave == null || theLoad == null) {
+            throw new IllegalArgumentException("save and load actions must not be null");
+        }
+        mySaveItem.addActionListener(e -> theSave.run());
+        myLoadItem.addActionListener(e -> theLoad.run());
+    }
+
+    /**
+     * Asks the player where to save the game.
+     *
+     * @return the chosen file, ending in .dsav, or null if the player cancelled
+     */
+    public File chooseSaveFile() {
+        final JFileChooser chooser = createSaveChooser();
+        File file = null;
+        if (chooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
+            file = chooser.getSelectedFile();
+            if (!file.getName().endsWith("." + SAVE_EXTENSION)) {
+                file = new File(file.getParentFile(), file.getName() + "." + SAVE_EXTENSION);
+            }
+        }
+        return file;
+    }
+
+    /**
+     * Asks the player which saved game to load.
+     *
+     * @return the chosen file, or null if the player cancelled
+     */
+    public File chooseLoadFile() {
+        final JFileChooser chooser = createSaveChooser();
+        File file = null;
+        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
+            file = chooser.getSelectedFile();
+        }
+        return file;
+    }
+
+    /**
+     * Shows an error message in plain language (SRS FR-SAV-4).
+     *
+     * @param theMessage the message to show
+     */
+    public void showError(final String theMessage) {
+        JOptionPane.showMessageDialog(this, theMessage, "Error", JOptionPane.ERROR_MESSAGE);
+    }
+
+    /**
+     * Builds a file chooser that shows only saved game files.
+     *
+     * @return the file chooser
+     */
+    private JFileChooser createSaveChooser() {
+        final JFileChooser chooser = new JFileChooser();
+        chooser.setFileFilter(new FileNameExtensionFilter(SAVE_DESCRIPTION, SAVE_EXTENSION));
+        return chooser;
+    }
 
     /**
      * Builds the File and Help menus. About, Game Play Instructions and Exit
@@ -252,8 +330,8 @@ public class GameView extends JFrame {
     private JMenuBar createMenuBar() {
         final JMenu fileMenu = new JMenu("File");
         fileMenu.add(new JMenuItem("New Game"));
-        fileMenu.add(new JMenuItem("Save Game"));
-        fileMenu.add(new JMenuItem("Load Game"));
+        fileMenu.add(mySaveItem);
+        fileMenu.add(myLoadItem);
         fileMenu.addSeparator();
 
         // Exit closes the program.
