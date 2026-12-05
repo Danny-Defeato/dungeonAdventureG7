@@ -23,10 +23,10 @@ public abstract class Hero extends DungeonCharacter {
     private static final int MAX_NAME_LENGTH = 20;
 
     /** The fewest hit points a healing potion restores. */
-    private static final int HEAL_MIN = 5;
+    private static final int HEAL_MIN = 25;
 
     /** The most hit points a healing potion restores. */
-    private static final int HEAL_MAX = 15;
+    private static final int HEAL_MAX = 50;
 
     /** The chance the hero blocks an incoming attack, from 0.0 to 1.0. */
     private final double myChanceToBlock;
