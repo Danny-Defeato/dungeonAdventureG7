@@ -12,6 +12,9 @@ import java.util.Random;
  */
 public abstract class Monster extends DungeonCharacter {
 
+    /** Template for the one-line summary of the monster. */
+    private static final String SUMMARY_FORMAT = "%s | HP %d/%d";
+
     /** The chance the monster heals after being hit, from 0.0 to 1.0. */
     private final double myChanceToHeal;
 
@@ -30,7 +33,7 @@ public abstract class Monster extends DungeonCharacter {
      * @param theMaxDamage the highest attack damage, at least minDamage
      * @param theAttackSpeed how fast the monster acts, 1 or more
      * @param theChanceToHit the chance an attack hits, from 0.0 to 1.0
-     * @param theChanceToHeal the chance to heal after being hit, from 0.0 to 1.0
+     * @param theChanceToHeal the chance to heal when hit, from 0.0 to 1.0
      * @param theMinHeal the fewest hit points a heal restores, 0 or more
      * @param theMaxHeal the most hit points a heal restores, at least minHeal
      * @throws IllegalArgumentException if any value is out of range
@@ -110,6 +113,6 @@ public abstract class Monster extends DungeonCharacter {
      */
     @Override
     public String toString() {
-        return getName() + " | HP " + getHitPoints() + "/" + getMaxHitPoints();
+        return String.format(SUMMARY_FORMAT, getName(), getHitPoints(), getMaxHitPoints());
     }
 }

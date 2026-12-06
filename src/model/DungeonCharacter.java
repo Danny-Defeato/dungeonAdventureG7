@@ -17,6 +17,12 @@ import java.util.Random;
  */
 public abstract class DungeonCharacter implements Serializable {
 
+    /** Log line for an attack that hits. */
+    private static final String HIT_FORMAT = "%s hits %s for %d damage.";
+
+    /** Log line for an attack that misses. */
+    private static final String MISS_FORMAT = "%s misses %s.";
+
     /** Lowest value a chance can have. */
     protected static final double MIN_CHANCE = 0.0;
 
@@ -148,7 +154,7 @@ public abstract class DungeonCharacter implements Serializable {
      * Sets the character's hit points, keeping them between 0 and the
      * maximum. Subclasses use this for healing.
      *
-     * @param theHp the new hit points, which are clamped to 0 through the maximum
+     * @param theHp the new hit points, clamped to 0 through the maximum
      */
     protected void setHitPoints(final int theHp) {
         myHitPoints = Math.max(0, Math.min(theHp, myMaxHitPoints));
@@ -171,9 +177,9 @@ public abstract class DungeonCharacter implements Serializable {
         if (theRng.nextDouble() < myChanceToHit) {
             final int damage = myMinDamage + theRng.nextInt(myMaxDamage - myMinDamage + 1);
             theFoe.takeDamage(damage);
-            result = myName + " hits " + theFoe.getName() + " for " + damage + " damage.";
+            result = String.format(HIT_FORMAT, myName, theFoe.getName(), damage);
         } else {
-            result = myName + " misses " + theFoe.getName() + ".";
+            result = String.format(MISS_FORMAT, myName, theFoe.getName());
         }
         return result;
     }
