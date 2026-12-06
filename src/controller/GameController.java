@@ -1,14 +1,19 @@
 package src.controller;
 
-import src.model.*;
-import src.view.GameView;
-
-import javax.swing.*;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
 import java.util.Random;
+import javax.swing.SwingUtilities;
+import src.model.Battle;
+import src.model.Direction;
+import src.model.Dungeon;
+import src.model.GameMemento;
+import src.model.GameModel;
+import src.model.Hero;
+import src.model.Monster;
+import src.view.GameView;
 
 /**
  * Connects the game model to the window (the Controller in MVC). It sends
@@ -16,7 +21,7 @@ import java.util.Random;
  * so it can update the window whenever the game changes.
  *
  * @author Group 7 (Liiban Isse)
- * @version 0.4
+ * @version 0.6
  */
 public class GameController implements PropertyChangeListener {
 
@@ -33,8 +38,8 @@ public class GameController implements PropertyChangeListener {
     private final Random myRandom = new Random();
 
     /**
-     * Creates the controller, connects the buttons and keys, starts listening
-     * to the model and shows the starting state in the window.
+     * Creates the controller, connects the buttons, keys and menus, starts
+     * listening to the model and shows the starting state in the window.
      *
      * @param theView the game window
      * @param theModel the game model
@@ -57,6 +62,7 @@ public class GameController implements PropertyChangeListener {
                 () -> playBattleRound(Battle.Action.POTION));
         myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
         myView.setSaveLoadActions(this::saveGame, this::loadGame);
+        myView.setNewGameAction(this::newGame);
         myView.getRoomPanel().showMessage("You are at the entrance. Find the four pillars!");
         refreshView();
     }
@@ -163,6 +169,18 @@ public class GameController implements PropertyChangeListener {
             } catch (final IOException | IllegalStateException theException) {
                 myView.showError("That file could not be loaded. " + theException.getMessage());
             }
+        }
+    }
+
+    /**
+     * Starts a new game after the player confirms (SRS FR-END-4). The new
+     * game opens in a new window, and this window closes only if the player
+     * actually started the new game.
+     */
+    public void newGame() {
+        if (myView.confirm("Start a new game? Unsaved progress will be lost.")
+                && DungeonAdventure.startNewGame()) {
+            myView.dispose();
         }
     }
 
