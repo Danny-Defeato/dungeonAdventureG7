@@ -11,14 +11,21 @@ import java.util.Random;
  * moving and battling, and notifies listeners such as the view of changes.
  *
  * <p>When the hero enters a room with a monster, a {@link Battle} starts. The
- * hero cannot move until the battle is over. The game ends when the hero
- * faints, or when the hero is in the exit room with all four pillars and no
- * monster left to fight.
+ * hero cannot move until the battle is over. A hero that wins enough battles
+ * evolves into a stronger class. The game ends when the hero faints, or when
+ * the hero is in the exit room with all four pillars and no monster left to
+ * fight.
  *
  * @author Group 7 (John Nguyen)
- * @version 0.4
+ * @version 0.5
  */
 public class GameModel {
+
+    /** Message when the hero faints. */
+    private static final String FAINTED_FORMAT = "%s has fainted. Game over.";
+
+    /** Last line of the battle log when the hero evolves. */
+    private static final String EVOLVED_FORMAT = "%s evolved into the %s! Fully healed.";
 
     /**
      * The property fired when the hero moves into a room. The new value is
@@ -191,12 +198,13 @@ public class GameModel {
 
     /**
      * Plays one battle round with the action the player chose. If the hero
-     * wins, the monster is removed from the room, and the hero wins the game
-     * if this is the exit room and the hero has all the pillars. If the hero
-     * faints, the game is over.
+     * wins, the monster is removed from the room and the hero evolves if it has
+     * won enough battles. The hero then wins the game if this is the exit room
+     * and it has all the pillars. If the hero faints, the game is over.
      *
      * @param theAction what the player chose for the hero, not null
-     * @return the battle log for the round, one event per line
+     * @return the battle log for the round, one event per line. If the hero
+     *         evolves, the last line says so
      * @throws IllegalArgumentException if the action is null
      * @throws IllegalStateException if there is no battle in progress
      */
@@ -207,7 +215,7 @@ public class GameModel {
         if (!myInBattle) {
             throw new IllegalStateException("there is no battle in progress");
         }
-        final String log = myBattle.playRound(theAction);
+        String log = myBattle.playRound(theAction);
         List<String> messages = new ArrayList<>();
         if (myBattle.isOver()) {
             myInBattle = false;
@@ -216,7 +224,11 @@ public class GameModel {
                 final Room room = myDungeon.getHeroRoom();
                 room.setMonster(null);
                 myCurrentMonster = null;
-                messages = applyRoomItems(room);
+                myHero.recordVictory();
+                if (myHero.canEvolve()) {
+                    log = log + evolveHero();
+                }
+                messages.addAll(applyRoomItems(room));
                 checkForWin(room);
             } else {
                 myGameOver = true;
@@ -252,7 +264,7 @@ public class GameModel {
         }
         if (!myHero.isAlive()) {
             myGameOver = true;
-            messages.add(myHero.getName() + " has fainted. Game over.");
+            messages.add(String.format(FAINTED_FORMAT, myHero.getName()));
         }
         return messages;
     }
@@ -289,6 +301,17 @@ public class GameModel {
         if (myGameOver) {
             mySupport.firePropertyChange(GAME_OVER_PROPERTY, null, myGameWon);
         }
+    }
+
+    /**
+     * Replaces the hero with the stronger hero it evolves into.
+     *
+     * @return the line for the end of the battle log
+     */
+    private String evolveHero() {
+        myHero = myHero.evolve();
+        return String.format(EVOLVED_FORMAT, myHero.getName(),
+                myHero.getClass().getSimpleName());
     }
 
     /**
