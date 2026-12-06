@@ -22,6 +22,9 @@ import javax.swing.KeyStroke;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import src.model.Direction;
 import src.model.Dungeon;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import javax.swing.JSlider;
 
 /**
  * The main window of Dungeon Adventure. It holds the menu bar, the dungeon
@@ -107,6 +110,12 @@ public class GameView extends JFrame {
     /** File > Load Game. */
     private final JMenuItem myLoadItem = new JMenuItem("Load Game");
 
+    /** The music volume the slider starts at, from 0 to 100. */
+    private static final int DEFAULT_VOLUME = 5;
+
+    /** Controls the music volume. */
+    private final JSlider myVolumeSlider = new JSlider(0, 100, DEFAULT_VOLUME);
+
     /**
      * Creates the main window with its menu bar and its two areas: the map
      * in the center and the side panels on the right. The panels start empty;
@@ -123,7 +132,14 @@ public class GameView extends JFrame {
         // Map column: the map in the center and the legend underneath.
         final JPanel mapColumn = new JPanel(new BorderLayout());
         mapColumn.add(myMapPanel, BorderLayout.CENTER);
-        mapColumn.add(new JLabel(MAP_LEGEND), BorderLayout.SOUTH);
+        final JPanel bottom = new JPanel(new GridLayout(2, 1));
+        bottom.add(new JLabel(MAP_LEGEND));
+        final JPanel volume = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        volume.add(new JLabel("Music volume"));
+        myVolumeSlider.setFocusable(false);
+        volume.add(myVolumeSlider);
+        bottom.add(volume);
+        mapColumn.add(bottom, BorderLayout.SOUTH);
         add(mapColumn, BorderLayout.CENTER);
 
         // Side area: a fixed-width column on the right for the other panels.
@@ -197,6 +213,22 @@ public class GameView extends JFrame {
                 theAction.accept(theDirection);
             }
         });
+    }
+
+    /**
+     * Sets what happens when the player moves the volume slider. The action
+     * is also run once at once with the slider's starting value, so the music
+     * starts at the volume the slider shows.
+     *
+     * @param theAction receives the new volume, from 0 to 100
+     * @throws IllegalArgumentException if theAction is null
+     */
+    public void setVolumeAction(final Consumer<Integer> theAction) {
+        if (theAction == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        myVolumeSlider.addChangeListener(e -> theAction.accept(myVolumeSlider.getValue()));
+        theAction.accept(myVolumeSlider.getValue());
     }
 
     /**
