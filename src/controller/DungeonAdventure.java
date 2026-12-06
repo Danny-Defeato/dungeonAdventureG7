@@ -32,6 +32,9 @@ public final class DungeonAdventure {
     /** The background music file, relative to the project folder. */
     private static final String MUSIC_FILE = "first_beat.wav";
 
+    /** The one music player, shared by every game window. */
+    private static final MusicPlayer MUSIC = new MusicPlayer(MUSIC_FILE);
+
     /** Prevents creating DungeonAdventure objects; only static methods are used. */
     private DungeonAdventure() {
     }
@@ -42,6 +45,7 @@ public final class DungeonAdventure {
      * @param theArgs not used
      */
     public static void main(final String[] theArgs) {
+        MUSIC.play();
         SwingUtilities.invokeLater(DungeonAdventure::startNewGame);
     }
 
@@ -70,9 +74,7 @@ public final class DungeonAdventure {
             // View and controller.
             final GameView view = new GameView();
             new GameController(view, model);
-            final MusicPlayer music = new MusicPlayer(MUSIC_FILE);
-            view.setVolumeAction(music::setVolume);
-            music.play();
+            view.setVolumeAction(MUSIC::setVolume);
             view.setVisible(true);
         }
         return started;
