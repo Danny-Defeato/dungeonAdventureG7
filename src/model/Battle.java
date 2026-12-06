@@ -9,16 +9,14 @@ import java.util.Random;
  *
  * <p>In each round the player chooses one action. A normal attack is made
  * (hero speed divided by monster speed) times, rounded down, with a minimum
- * of 1. The special skill, a healing potion or defending replaces the
- * hero's normal attacks for the round. Defending raises the chance to block
- * for this round and restores a few hit points. The monster then attacks
- * once.
+ * of 1. The special skill or a healing potion replaces the hero's normal
+ * attacks for the round. The monster then attacks once.
  *
  * <p>Every attack, miss, block, heal and the result of the battle is added
  * to the log.
  *
  * @author Group 7 (John Nguyen)
- * @version 0.4
+ * @version 0.3
  */
 public class Battle {
 
@@ -30,13 +28,6 @@ public class Battle {
 
     /** Log line that names the winner. */
     private static final String WIN_FORMAT = "%s wins!\n";
-
-    /** Log line when the hero defends at full health. */
-    private static final String DEFEND_FORMAT = "%s braces for the attack.\n";
-
-    /** Log line when the hero defends and recovers hit points. */
-    private static final String DEFEND_HEAL_FORMAT =
-            "%s braces for the attack and recovers %d hit points.\n";
 
     /** Log line when the hero drinks a healing potion. */
     private static final String POTION_FORMAT =
@@ -59,9 +50,7 @@ public class Battle {
         /** The hero's special skill, which replaces the normal attacks. */
         SPECIAL,
         /** A healing potion, which replaces the normal attacks. */
-        POTION,
-        /** Defending, which replaces the normal attacks. */
-        DEFEND
+        POTION
     }
 
     /** The hero in the fight. */
@@ -126,7 +115,6 @@ public class Battle {
             if (myHero.isAlive() && myMonster.isAlive()) {
                 monsterTurn(log);
             }
-            myHero.stopDefending();
             if (myHero.isAlive() && myMonster.isAlive()) {
                 final String perk = myHero.onRoundEnd();
                 if (!perk.isEmpty()) {
@@ -209,13 +197,6 @@ public class Battle {
             final int before = myMonster.getHitPoints();
             theLog.append(myHero.specialSkill(myMonster, myRng)).append(NEWLINE);
             monsterTriesToHeal(before, theLog);
-        } else if (theAction == Action.DEFEND) {
-            final int healed = myHero.defend();
-            if (healed > 0) {
-                theLog.append(String.format(DEFEND_HEAL_FORMAT, myHero.getName(), healed));
-            } else {
-                theLog.append(String.format(DEFEND_FORMAT, myHero.getName()));
-            }
         } else if (theAction == Action.POTION) {
             final int before = myHero.getHitPoints();
             myHero.useHealingPotion(myRng);
