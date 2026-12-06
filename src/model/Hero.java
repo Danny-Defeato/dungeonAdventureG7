@@ -14,14 +14,11 @@ import java.util.Random;
  * <p>A hero also keeps the list of Pillars of OO it has found (FR-HERO-6,
  * FR-MOV-4), which is included in {@link #toString()}.
  *
- * <p>A hero can defend in battle, which raises its chance to block for one
- * round and restores a few hit points.
- *
  * <p>A hero counts the battles it wins. After {@link #VICTORIES_TO_EVOLVE}
  * victories it can evolve into a stronger class.
  *
  * @author Group 7 (John Nguyen)
- * @version 0.6
+ * @version 0.5
  */
 public abstract class Hero extends DungeonCharacter {
 
@@ -35,6 +32,7 @@ public abstract class Hero extends DungeonCharacter {
     /** Separates the pillar names in the summary. */
     private static final String PILLAR_SEPARATOR = ", ";
 
+
     /** The most characters a hero's name can have. */
     private static final int MAX_NAME_LENGTH = 20;
 
@@ -47,20 +45,8 @@ public abstract class Hero extends DungeonCharacter {
     /** The number of battles a hero must win before it can evolve. */
     public static final int VICTORIES_TO_EVOLVE = 2;
 
-    /** The extra chance to block while the hero is defending. */
-    public static final double DEFEND_BLOCK_BONUS = 0.50;
-
-    /** The fewest hit points defending restores. */
-    public static final int DEFEND_HEAL_MIN = 8;
-
-    /** Defending restores this fraction of maximum hit points, as 1 / N. */
-    private static final int DEFEND_HEAL_DIVISOR = 10;
-
     /** The chance the hero blocks an incoming attack, from 0.0 to 1.0. */
     private final double myChanceToBlock;
-
-    /** Whether the hero is defending until the monster's next attack. */
-    private boolean myDefending;
 
     /** The number of healing potions the hero carries. */
     private int myHealingPotions;
@@ -141,43 +127,7 @@ public abstract class Hero extends DungeonCharacter {
         if (theRng == null) {
             throw new IllegalArgumentException("rng must not be null");
         }
-        double chance = myChanceToBlock;
-        if (myDefending) {
-            chance += DEFEND_BLOCK_BONUS;
-        }
-        return theRng.nextDouble() < chance;
-    }
-
-    /**
-     * Makes the hero defend. Until {@link #stopDefending()} is called, the
-     * chance to block is higher by {@link #DEFEND_BLOCK_BONUS}. The hero
-     * also restores a share of its maximum hit points, but at least
-     * {@link #DEFEND_HEAL_MIN}. The total never goes above the maximum.
-     *
-     * @return the hit points actually restored, 0 at full health
-     */
-    public int defend() {
-        final int before = getHitPoints();
-        myDefending = true;
-        heal(Math.max(DEFEND_HEAL_MIN, getMaxHitPoints() / DEFEND_HEAL_DIVISOR));
-        return getHitPoints() - before;
-    }
-
-    /**
-     * Ends defending. The battle calls this after the monster's attack so
-     * the bonus lasts one round only.
-     */
-    public void stopDefending() {
-        myDefending = false;
-    }
-
-    /**
-     * Tells whether the hero is defending.
-     *
-     * @return true if the block bonus is active
-     */
-    public boolean isDefending() {
-        return myDefending;
+        return theRng.nextDouble() < myChanceToBlock;
     }
 
     /**
