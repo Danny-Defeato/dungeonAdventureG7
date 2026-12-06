@@ -5,30 +5,30 @@ import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
+import java.io.File;
+import java.util.function.Consumer;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
+import javax.swing.JFileChooser;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JMenu;
 import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
-import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
-import src.model.Dungeon;
-import java.util.function.Consumer;
-import src.model.Direction;
-import java.io.File;
-import javax.swing.JFileChooser;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import src.model.Direction;
+import src.model.Dungeon;
 
 /**
  * The main window of Dungeon Adventure. It holds the menu bar, the dungeon
  * map on the left and the hero, room and battle panels on the right.
  *
  * @author Group 7 (Liiban Isse)
- * @version 0.4
+ * @version 0.6
  */
 public class GameView extends JFrame {
 
@@ -41,25 +41,9 @@ public class GameView extends JFrame {
 
     /** The name of the hidden view action in the window's action map. */
     private static final String HIDDEN_VIEW_ACTION = "showHiddenDungeonView";
-    /** Title of the end-of-game dialog. */
-    private static final String GAME_OVER_TITLE = "Game Over";
 
-    /** Text shown when the hero wins. */
-    private static final String WIN_TEXT =
-            "You Win! You found all four Pillars of OO and escaped the dungeon!";
-
-    /** Text shown when the hero loses. */
-    private static final String LOSE_TEXT = "Your hero has fainted. Game over.";
-    /** File extension for saved games (SRS 3.15). */
-    private static final String SAVE_EXTENSION = "dsav";
-
-    /** Description of saved game files in the file chooser. */
-    private static final String SAVE_DESCRIPTION = "Dungeon Adventure saves (*.dsav)";
-    /** File > Save Game. */
-    private final JMenuItem mySaveItem = new JMenuItem("Save Game");
-
-    /** File > Load Game. */
-    private final JMenuItem myLoadItem = new JMenuItem("Load Game");
+    /** Start of the names of the movement actions in the window's action map. */
+    private static final String MOVE_ACTION_PREFIX = "move";
 
     /** The width of the window in pixels. */
     private static final int WINDOW_WIDTH = 1100;
@@ -71,21 +55,36 @@ public class GameView extends JFrame {
     private static final int SIDE_PANEL_WIDTH = 400;
 
     /** The text shown in Help > About. */
-    private static final String ABOUT_TEXT = "Dungeon Adventure v0.1\n"
+    private static final String ABOUT_TEXT = "Dungeon Adventure v1.0\n"
             + "Group 7: Alex Douk, John Nguyen, Nathan Chiu, Liiban Isse\n"
             + "TCSS 360, Autumn 2026";
 
     /** The text shown in Help > Game Play Instructions. */
     private static final String INSTRUCTIONS_TEXT =
             "Find the four Pillars of OO (A, E, I, P) and reach the exit.\n"
-                    + "Move with the direction buttons. Avoid pits, collect potions, "
-                    + "and defeat monsters.";
+                    + "Move with the direction buttons, the arrow keys or W, A, S, D.\n"
+                    + "Avoid pits, collect potions, and defeat monsters.";
+
     /** Explains the map symbols. */
     private static final String MAP_LEGEND =
             "  @ hero   i entrance   O exit   A E I P pillars   "
                     + "H healing   V vision   X pit   M multiple";
-    /** Start of the names of the movement actions in the window's action map. */
-    private static final String MOVE_ACTION_PREFIX = "move";
+
+    /** Title of the end-of-game dialog. */
+    private static final String GAME_OVER_TITLE = "Game Over";
+
+    /** Text shown when the hero wins. */
+    private static final String WIN_TEXT =
+            "You Win! You found all four Pillars of OO and escaped the dungeon!";
+
+    /** Text shown when the hero loses. */
+    private static final String LOSE_TEXT = "Your hero has fainted. Game over.";
+
+    /** File extension for saved games (SRS 3.15). */
+    private static final String SAVE_EXTENSION = "dsav";
+
+    /** Description of saved game files in the file chooser. */
+    private static final String SAVE_DESCRIPTION = "Dungeon Adventure saves (*.dsav)";
 
     /** Shows the hero's information. */
     private final HeroPanel myHeroPanel = new HeroPanel();
@@ -95,8 +94,18 @@ public class GameView extends JFrame {
 
     /** Shows the dungeon map. */
     private final MapPanel myMapPanel = new MapPanel();
+
     /** Shows the battle, only while one is in progress. */
     private final BattlePanel myBattlePanel = new BattlePanel();
+
+    /** File > New Game. */
+    private final JMenuItem myNewGameItem = new JMenuItem("New Game");
+
+    /** File > Save Game. */
+    private final JMenuItem mySaveItem = new JMenuItem("Save Game");
+
+    /** File > Load Game. */
+    private final JMenuItem myLoadItem = new JMenuItem("Load Game");
 
     /**
      * Creates the main window with its menu bar and its two areas: the map
@@ -217,6 +226,7 @@ public class GameView extends JFrame {
     public RoomPanel getRoomPanel() {
         return myRoomPanel;
     }
+
     /**
      * Returns the map panel so the controller can update it.
      *
@@ -225,6 +235,7 @@ public class GameView extends JFrame {
     public MapPanel getMapPanel() {
         return myMapPanel;
     }
+
     /**
      * Returns the battle panel so the controller can update it.
      *
@@ -244,6 +255,7 @@ public class GameView extends JFrame {
         revalidate();
         repaint();
     }
+
     /**
      * Shows the end-of-game dialog (SRS 3.9).
      *
@@ -254,6 +266,7 @@ public class GameView extends JFrame {
         JOptionPane.showMessageDialog(this, text, GAME_OVER_TITLE,
                 JOptionPane.INFORMATION_MESSAGE);
     }
+
     /**
      * Sets what happens when File > Save Game and File > Load Game are chosen.
      *
@@ -267,6 +280,30 @@ public class GameView extends JFrame {
         }
         mySaveItem.addActionListener(e -> theSave.run());
         myLoadItem.addActionListener(e -> theLoad.run());
+    }
+
+    /**
+     * Sets what happens when File > New Game is chosen.
+     *
+     * @param theAction runs when New Game is chosen
+     * @throws IllegalArgumentException if theAction is null
+     */
+    public void setNewGameAction(final Runnable theAction) {
+        if (theAction == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        myNewGameItem.addActionListener(e -> theAction.run());
+    }
+
+    /**
+     * Asks the player a yes/no question.
+     *
+     * @param theQuestion the question to ask
+     * @return true if the player answered Yes
+     */
+    public boolean confirm(final String theQuestion) {
+        return JOptionPane.showConfirmDialog(this, theQuestion, "Please confirm",
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
     }
 
     /**
@@ -321,15 +358,15 @@ public class GameView extends JFrame {
     }
 
     /**
-     * Builds the File and Help menus. About, Game Play Instructions and Exit
-     * work now; New Game, Save Game and Load Game will be connected once the
-     * game model is ready.
+     * Builds the File and Help menus. New Game, Save Game and Load Game are
+     * connected by the controller; About, Game Play Instructions and Exit are
+     * handled here.
      *
      * @return the finished menu bar
      */
     private JMenuBar createMenuBar() {
         final JMenu fileMenu = new JMenu("File");
-        fileMenu.add(new JMenuItem("New Game"));
+        fileMenu.add(myNewGameItem);
         fileMenu.add(mySaveItem);
         fileMenu.add(myLoadItem);
         fileMenu.addSeparator();
