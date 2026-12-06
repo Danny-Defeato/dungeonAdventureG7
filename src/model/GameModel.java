@@ -20,12 +20,16 @@ import java.util.Random;
  */
 public class GameModel {
 
-    /** The property fired when the hero moves into a room. The new value is the room. */
+    /**
+     * The property fired when the hero moves into a room. The new value is
+     * the room.
+     */
     public static final String ROOM_PROPERTY = "room";
 
     /**
      * The property fired once for each message about the room's items, such as
-     * finding a potion or falling into a pit. The new value is the message text.
+     * finding a potion or falling into a pit. The new value is the message
+     * text.
      */
     public static final String MESSAGE_PROPERTY = "message";
 
@@ -36,10 +40,10 @@ public class GameModel {
     public static final String GAME_OVER_PROPERTY = "gameOver";
 
     /** The hero the player controls. */
-    private final Hero myHero;
+    private Hero myHero;
 
     /** The dungeon the hero is exploring. */
-    private final Dungeon myDungeon;
+    private Dungeon myDungeon;
 
     /** The shared source of randomness. */
     private final Random myRng;
@@ -59,7 +63,7 @@ public class GameModel {
     /** True once the game has ended, because the hero fainted or won. */
     private boolean myGameOver;
 
-    /** True if the game ended because the hero reached the exit with all the pillars. */
+    /** True if the game ended because the hero won. */
     private boolean myGameWon;
 
     /**
@@ -162,9 +166,7 @@ public class GameModel {
             if (room != null) {
                 List<String> messages = new ArrayList<>();
                 if (room.getMonster() != null) {
-                    myCurrentMonster = room.getMonster();
-                    myBattle = new Battle(myHero, myCurrentMonster, myRng);
-                    myInBattle = true;
+                    startBattle(room.getMonster());
                 } else {
                     messages = applyRoomItems(room);
                     checkForWin(room);
@@ -289,5 +291,56 @@ public class GameModel {
         }
     }
 
-    // TODO (from the UML): createMemento(): GameMemento and restore(theMemento).
+    /**
+     * Starts a battle between the hero and a monster.
+     *
+     * @param theMonster the monster in the hero's room, not null
+     */
+    private void startBattle(final Monster theMonster) {
+        myCurrentMonster = theMonster;
+        myBattle = new Battle(myHero, theMonster, myRng);
+        myInBattle = true;
+    }
+
+    /**
+     * Takes a snapshot of the hero and the dungeon as they are now. The
+     * snapshot is a copy, so it does not change as the game goes on.
+     *
+     * @return a memento of the game
+     * @throws IllegalStateException if the game is over
+     */
+    public GameMemento createMemento() {
+        if (myGameOver) {
+            throw new IllegalStateException("a finished game cannot be saved");
+        }
+        return new GameMemento(myHero, myDungeon);
+    }
+
+    /**
+     * Puts the game back the way it was in a memento. Afterward, it tells the
+     * listeners about the hero's room, and starts the battle again if a
+     * monster is in that room. The memento is copied, so it can be restored
+     * more than once.
+     *
+     * @param theMemento the snapshot to go back to, not null
+     * @throws IllegalArgumentException if the memento is null
+     */
+    public void restore(final GameMemento theMemento) {
+        if (theMemento == null) {
+            throw new IllegalArgumentException("memento must not be null");
+        }
+        final GameMemento copy = new GameMemento(theMemento.getHero(), theMemento.getDungeon());
+        myHero = copy.getHero();
+        myDungeon = copy.getDungeon();
+        myCurrentMonster = null;
+        myBattle = null;
+        myInBattle = false;
+        myGameOver = false;
+        myGameWon = false;
+        final Room room = myDungeon.getHeroRoom();
+        if (room.getMonster() != null) {
+            startBattle(room.getMonster());
+        }
+        mySupport.firePropertyChange(ROOM_PROPERTY, null, room);
+    }
 }

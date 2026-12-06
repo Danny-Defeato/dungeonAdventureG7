@@ -11,11 +11,9 @@ import src.model.MonsterFactory;
 import src.model.SQLiteDatabase;
 import src.view.GameView;
 import src.view.NewGameDialog;
-import src.model.MusicPlayer;
 
 /**
- * Starts Dungeon Adventure: asks for the hero's name, class and the
- * difficulty in the
+ * Starts Dungeon Adventure: asks for the hero's name and class in the
  * new-game dialog, builds the model, the window and the controller and
  * connects them.
  *
@@ -26,29 +24,35 @@ import src.model.MusicPlayer;
  * (SRS FR-MNU-2). See {@link GameView#HIDDEN_VIEW_SHORTCUT}.</p>
  *
  * @author Group 7 (Liiban Isse)
- * @version 0.2
+ * @version 0.3
  */
 public final class DungeonAdventure {
 
-    /** The background music file, relative to the project folder. */
-    private static final String MUSIC_FILE = "first_beat.wav";
-
-    /** Prevents creating DungeonAdventure objects; only main is used. */
+    /** Prevents creating DungeonAdventure objects; only static methods are used. */
     private DungeonAdventure() {
     }
 
     /**
      * Starts the game.
      *
-     * @param args not used
+     * @param theArgs not used
      */
-    public static void main(final String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            // New game: the player names the hero and picks a class (SRS 3.1).
-            final NewGameDialog newGame = new NewGameDialog(null);
-            if (!newGame.showDialog()) {
-                return;     // the player closed the dialog, so the program ends
-            }
+    public static void main(final String[] theArgs) {
+        SwingUtilities.invokeLater(DungeonAdventure::startNewGame);
+    }
+
+    /**
+     * Starts a new game: asks for the hero's name and class, builds the
+     * model, the window and the controller and connects them. Used when the
+     * program starts and by File > New Game (SRS FR-END-4).
+     *
+     * @return true if a new game started, false if the player closed the dialog
+     */
+    public static boolean startNewGame() {
+        // New game: the player names the hero and picks a class (SRS 3.1).
+        final NewGameDialog newGame = new NewGameDialog(null);
+        final boolean started = newGame.showDialog();
+        if (started) {
             final Hero hero = new HeroFactory().create(newGame.getHeroType(),
                     newGame.getHeroName());
 
@@ -56,17 +60,14 @@ public final class DungeonAdventure {
             // then GameModel holds the hero and dungeon and runs the rules.
             final SQLiteDatabase db = new SQLiteDatabase(SQLiteDatabase.DEFAULT_URL);
             final MonsterFactory factory = new MonsterFactory(db);
-            final Dungeon dungeon = new DungeonBuilder(factory, new Random())
-                    .setDifficulty(newGame.getDifficulty()).build();
+            final Dungeon dungeon = new DungeonBuilder(factory, new Random()).build();
             final GameModel model = new GameModel(hero, dungeon, new Random());
 
             // View and controller.
             final GameView view = new GameView();
             new GameController(view, model);
-            final MusicPlayer music = new MusicPlayer(MUSIC_FILE);
-            view.setVolumeAction(music::setVolume);
-            music.play();
             view.setVisible(true);
-        });
+        }
+        return started;
     }
 }

@@ -2,11 +2,14 @@ package src.controller;
 
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
+import java.io.File;
+import java.io.IOException;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import src.model.Battle;
 import src.model.Direction;
 import src.model.Dungeon;
+import src.model.GameMemento;
 import src.model.GameModel;
 import src.model.Hero;
 import src.model.Monster;
@@ -18,7 +21,7 @@ import src.view.GameView;
  * so it can update the window whenever the game changes.
  *
  * @author Group 7 (Liiban Isse)
- * @version 0.4
+ * @version 0.6
  */
 public class GameController implements PropertyChangeListener {
 
@@ -35,8 +38,8 @@ public class GameController implements PropertyChangeListener {
     private final Random myRandom = new Random();
 
     /**
-     * Creates the controller, connects the buttons and keys, starts listening
-     * to the model and shows the starting state in the window.
+     * Creates the controller, connects the buttons, keys and menus, starts
+     * listening to the model and shows the starting state in the window.
      *
      * @param theView the game window
      * @param theModel the game model
@@ -58,6 +61,8 @@ public class GameController implements PropertyChangeListener {
                 () -> playBattleRound(Battle.Action.SPECIAL),
                 () -> playBattleRound(Battle.Action.POTION));
         myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
+        myView.setSaveLoadActions(this::saveGame, this::loadGame);
+        myView.setNewGameAction(this::newGame);
         myView.getRoomPanel().showMessage("You are at the entrance. Find the four pillars!");
         refreshView();
     }
@@ -126,6 +131,56 @@ public class GameController implements PropertyChangeListener {
                 myView.getBattlePanel().setButtonsEnabled(false);
             }
             refreshView();
+        }
+    }
+
+    /**
+     * Saves the game to a file the player chooses. Saving is not allowed
+     * during a battle (SRS FR-SAV-5) or after the game has ended.
+     */
+    public void saveGame() {
+        if (myModel.isInBattle()) {
+            myView.getRoomPanel().showMessage("You can't save during a battle.");
+        } else if (myModel.isGameOver()) {
+            myView.getRoomPanel().showMessage("The game is over, so it can't be saved.");
+        } else {
+            final File file = myView.chooseSaveFile();
+            if (file != null) {
+                try {
+                    myModel.createMemento().save(file);
+                    myView.getRoomPanel().showMessage("Game saved to " + file.getName() + ".");
+                } catch (final IOException theException) {
+                    myView.showError("The game could not be saved. " + theException.getMessage());
+                }
+            }
+        }
+    }
+
+    /**
+     * Loads a game from a file the player chooses. The model announces the
+     * restored room, so the window updates through propertyChange.
+     */
+    public void loadGame() {
+        final File file = myView.chooseLoadFile();
+        if (file != null) {
+            try {
+                myModel.restore(GameMemento.load(file));
+                myView.getRoomPanel().showMessage("Game loaded from " + file.getName() + ".");
+            } catch (final IOException | IllegalStateException theException) {
+                myView.showError("That file could not be loaded. " + theException.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Starts a new game after the player confirms (SRS FR-END-4). The new
+     * game opens in a new window, and this window closes only if the player
+     * actually started the new game.
+     */
+    public void newGame() {
+        if (myView.confirm("Start a new game? Unsaved progress will be lost.")
+                && DungeonAdventure.startNewGame()) {
+            myView.dispose();
         }
     }
 
