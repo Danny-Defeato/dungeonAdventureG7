@@ -115,6 +115,16 @@ public class RoomPanel extends JPanel {
     }
 
     /**
+     * Shows or hides the Use Healing Potion button. It is hidden during a
+     * battle, when the battle panel has its own healing button.
+     *
+     * @param theVisible whether the button is shown
+     */
+    public void setHealingVisible(final boolean theVisible) {
+        myHealingButton.setVisible(theVisible);
+    }
+
+    /**
      * Shows the given room: enables only the directions that have a door.
      *
      * @param theRoom the room the hero is in

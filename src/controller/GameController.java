@@ -251,6 +251,7 @@ public class GameController implements PropertyChangeListener {
         myView.getMapPanel().showDungeon(dungeon);
         myView.getRoomPanel().setPotionsEnabled(hero.getHealingPotions() > 0,
                 hero.getVisionPotions() > 0);
+        myView.getRoomPanel().setHealingVisible(!myModel.isInBattle());
         if (myModel.isInBattle() || myModel.isGameOver()) {
             myView.getRoomPanel().disableDirections();
         }
