@@ -170,7 +170,7 @@ class BattleTest {
         assertTrue(log.contains("Mira heals"));
     }
 
-    // ---------- blocking, monster healing and the battle log ----------
+    // blocking, monster healing and the battle log
 
     /** A monster with 1000 hit points that always hits for exactly 10 and never heals. */
     private static Ogre steadyMonster() {

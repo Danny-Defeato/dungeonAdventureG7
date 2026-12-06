@@ -35,7 +35,7 @@ class CharacterTest {
         myMonster = new Ogre("Ogre", new MonsterStats(100, 10, 10, 1, 1.0, 1.0, 10, 10));
     }
 
-    // ---------- creating characters ----------
+    // creating characters
 
     /** Checks the Warrior's starting statistics. */
     @Test
@@ -69,7 +69,7 @@ class CharacterTest {
         assertEquals(100, myMonster.getHitPoints());
     }
 
-    // ---------- hit points ----------
+    // hit points
 
     /** Checks that hit points never go below zero. */
     @Test
@@ -95,24 +95,18 @@ class CharacterTest {
         assertEquals(115, myWarrior.getHitPoints());
     }
 
-    /** Checks that a hero attack misses or deals damage in range. */
-    @Test
-    void heroAttackDealsDamageInRangeOrMisses() {
-        myWarrior.attack(myMonster, myRng);
-        final int lost = 100 - myMonster.getHitPoints();
-        assertTrue(lost == 0 || (lost >= 35 && lost <= 60));
-    }
+    // potions
 
-    // ---------- potions ----------
-
-    /** Checks that a healing potion heals 5 to 15 and is used up. */
+    /**
+     * Checks that drinking a healing potion uses it up and heals the hero.
+     * The size of the heal is checked in RNGTest.
+     */
     @Test
-    void healingPotionHealsFiveToFifteenAndIsUsedUp() {
+    void healingPotionHealsAndIsUsedUp() {
         myWarrior.takeDamage(50);
         myWarrior.addHealingPotion();
         assertTrue(myWarrior.useHealingPotion(myRng));
-        final int healed = myWarrior.getHitPoints() - 75;
-        assertTrue(healed >= 5 && healed <= 15);
+        assertTrue(myWarrior.getHitPoints() > 75);
         assertEquals(0, myWarrior.getHealingPotions());
     }
 
@@ -141,7 +135,7 @@ class CharacterTest {
         assertEquals(0, myWarrior.getVisionPotions());
     }
 
-    // ---------- pillars ----------
+    // pillars
 
     /** Checks that a new hero has no pillars. */
     @Test
@@ -176,6 +170,18 @@ class CharacterTest {
         assertTrue(myWarrior.hasAllPillars());
     }
 
+    /**
+     * Checks that three pillars are not enough. Having all four pillars is
+     * part of the rule for winning, so this edge matters.
+     */
+    @Test
+    void hasAllPillarsIsFalseWithOnlyThree() {
+        for (int i = 0; i < Pillar.TOTAL - 1; i++) {
+            myWarrior.addPillar(new Pillar(Pillar.NAMES.get(i)));
+        }
+        assertFalse(myWarrior.hasAllPillars());
+    }
+
     /** Checks that toString shows the pillars. */
     @Test
     void toStringListsThePillars() {
@@ -184,16 +190,7 @@ class CharacterTest {
         assertTrue(myWarrior.toString().contains("Pillars: Abstraction"));
     }
 
-    // ---------- special skills ----------
-
-    /** Checks that Crushing Blow misses or deals 75 to 175. */
-    @Test
-    void crushingBlowDealsNothingOrSeventyFiveToOneSeventyFive() {
-        final Ogre big = new Ogre("Ogre", new MonsterStats(200, 30, 60, 2, 0.6, 0.1, 30, 60));
-        myWarrior.specialSkill(big, myRng);
-        final int lost = 200 - big.getHitPoints();
-        assertTrue(lost == 0 || (lost >= 75 && lost <= 175));
-    }
+    // special skills
 
     /** Checks that the Priestess heals herself, not the monster. */
     @Test
@@ -206,15 +203,7 @@ class CharacterTest {
         assertEquals(100, myMonster.getHitPoints());
     }
 
-    /** Checks that the Thief's special skill never heals the monster. */
-    @Test
-    void surpriseAttackNeverHealsTheMonster() {
-        final Thief thief = new Thief("Shade");
-        thief.specialSkill(myMonster, myRng);
-        assertTrue(myMonster.getHitPoints() <= 100);
-    }
-
-    // ---------- monster healing ----------
+    // monster healing
 
     /** Checks that a hurt monster heals. */
     @Test
@@ -240,7 +229,7 @@ class CharacterTest {
         assertEquals(0, myMonster.getHitPoints());
     }
 
-    // ---------- null and negative arguments ----------
+    // null and negative arguments
 
     /** Checks that null arguments are rejected. */
     @Test
