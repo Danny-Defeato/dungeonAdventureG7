@@ -111,7 +111,7 @@ public class GameView extends JFrame {
     private final JMenuItem myLoadItem = new JMenuItem("Load Game");
 
     /** The music volume the slider starts at, from 0 to 100. */
-    private static final int DEFAULT_VOLUME = 10;
+    private static final int DEFAULT_VOLUME = 5;
 
     /** Controls the music volume. */
     private final JSlider myVolumeSlider = new JSlider(0, 100, DEFAULT_VOLUME);
