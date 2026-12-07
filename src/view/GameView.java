@@ -6,6 +6,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.util.List;
 import java.util.function.Consumer;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
@@ -22,6 +23,7 @@ import javax.swing.KeyStroke;
 import javax.swing.filechooser.FileNameExtensionFilter;
 import src.model.Direction;
 import src.model.Dungeon;
+import src.model.GameRecord;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import javax.swing.JSlider;
@@ -109,6 +111,9 @@ public class GameView extends JFrame {
 
     /** File > Load Game. */
     private final JMenuItem myLoadItem = new JMenuItem("Load Game");
+
+    /** File > High Scores (extra credit). */
+    private final JMenuItem myHighScoresItem = new JMenuItem("High Scores");
 
     /** The music volume the slider starts at, from 0 to 100. */
     private static final int DEFAULT_VOLUME = 5;
@@ -328,6 +333,31 @@ public class GameView extends JFrame {
     }
 
     /**
+     * Sets what happens when File > High Scores is chosen.
+     *
+     * @param theAction runs when High Scores is chosen
+     * @throws IllegalArgumentException if theAction is null
+     */
+    public void setHighScoresAction(final Runnable theAction) {
+        if (theAction == null) {
+            throw new IllegalArgumentException("action must not be null");
+        }
+        myHighScoresItem.addActionListener(e -> theAction.run());
+    }
+
+    /**
+     * Shows the high score table and waits until the player closes it.
+     *
+     * @param theRecords the best games, highest score first
+     * @param theGames the number of games played
+     * @param theWins the number of games won
+     */
+    public void showHighScores(final List<GameRecord> theRecords, final int theGames,
+                               final int theWins) {
+        new HighScoresDialog(this, theRecords, theGames, theWins).setVisible(true);
+    }
+
+    /**
      * Asks the player a yes/no question.
      *
      * @param theQuestion the question to ask
@@ -390,8 +420,8 @@ public class GameView extends JFrame {
     }
 
     /**
-     * Builds the File and Help menus. New Game, Save Game and Load Game are
-     * connected by the controller; About, Game Play Instructions and Exit are
+     * Builds the File and Help menus. New Game, Save Game, Load Game and High
+     * Scores are connected by the controller; About, Game Play Instructions and Exit are
      * handled here.
      *
      * @return the finished menu bar
@@ -401,6 +431,7 @@ public class GameView extends JFrame {
         fileMenu.add(myNewGameItem);
         fileMenu.add(mySaveItem);
         fileMenu.add(myLoadItem);
+        fileMenu.add(myHighScoresItem);
         fileMenu.addSeparator();
 
         // Exit closes the program.
