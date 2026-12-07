@@ -68,7 +68,8 @@ public final class DungeonAdventure {
             // then GameModel holds the hero and dungeon and runs the rules.
             final SQLiteDatabase db = new SQLiteDatabase(SQLiteDatabase.DEFAULT_URL);
             final MonsterFactory factory = new MonsterFactory(db);
-            final Dungeon dungeon = new DungeonBuilder(factory, new Random()).build();
+            final Dungeon dungeon = new DungeonBuilder(factory, new Random())
+                    .setDifficulty(newGame.getDifficulty()).build();
             final GameModel model = new GameModel(hero, dungeon, new Random());
 
             // View and controller.

@@ -14,7 +14,7 @@ import java.util.Set;
  * imports no Swing or AWT classes.
  *
  * @author Group 7 (Alex Douk)
- * @version 0.2
+ * @version 0.3
  */
 public class Dungeon implements Serializable {
 
@@ -43,6 +43,13 @@ public class Dungeon implements Serializable {
 
     /** The hero's current column. */
     private int myHeroCol;
+
+    /**
+     * The difficulty the dungeon was built for. It may be null in a game saved
+     * before difficulties were stored; {@link #getDifficulty()} then answers
+     * {@link Difficulty#MEDIUM}.
+     */
+    private Difficulty myDifficulty = Difficulty.MEDIUM;
 
     /**
      * Creates a dungeon with the hero standing in the entrance room, which is
@@ -85,6 +92,47 @@ public class Dungeon implements Serializable {
         myHeroRow = theEntrance.getRow();
         myHeroCol = theEntrance.getCol();
         theEntrance.setVisited(true);
+    }
+
+    /**
+     * Returns the difficulty the dungeon was built for.
+     *
+     * @return the difficulty, {@link Difficulty#MEDIUM} unless the builder set
+     *         another one
+     */
+    public Difficulty getDifficulty() {
+        return myDifficulty == null ? Difficulty.MEDIUM : myDifficulty;
+    }
+
+    /**
+     * Records the difficulty the dungeon was built for. Only the builder
+     * calls this.
+     *
+     * @param theDifficulty the difficulty, not null
+     * @throws IllegalArgumentException if theDifficulty is null
+     */
+    void setDifficulty(final Difficulty theDifficulty) {
+        if (theDifficulty == null) {
+            throw new IllegalArgumentException("difficulty must not be null");
+        }
+        myDifficulty = theDifficulty;
+    }
+
+    /**
+     * Counts the rooms the hero has been in, including the entrance.
+     *
+     * @return the number of visited rooms
+     */
+    public int countVisitedRooms() {
+        int count = 0;
+        for (final Room[] row : myRooms) {
+            for (final Room room : row) {
+                if (room.isVisited()) {
+                    count++;
+                }
+            }
+        }
+        return count;
     }
 
     /** @return the number of rows */

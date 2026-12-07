@@ -4,6 +4,8 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.io.File;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Random;
 import javax.swing.SwingUtilities;
 import src.model.Battle;
@@ -11,8 +13,11 @@ import src.model.Direction;
 import src.model.Dungeon;
 import src.model.GameMemento;
 import src.model.GameModel;
+import src.model.GameRecord;
 import src.model.Hero;
 import src.model.Monster;
+import src.model.SQLiteDatabase;
+import src.view.HighScoresDialog;
 import src.view.GameView;
 
 /**
@@ -64,6 +69,7 @@ public class GameController implements PropertyChangeListener {
         myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
         myView.setSaveLoadActions(this::saveGame, this::loadGame);
         myView.setNewGameAction(this::newGame);
+        myView.setHighScoresAction(this::showHighScores);
         myView.getRoomPanel().showMessage("You are at the entrance. Find the four pillars!");
         refreshView();
     }
@@ -192,8 +198,47 @@ public class GameController implements PropertyChangeListener {
      */
     private void endGame(final boolean theWon) {
         myView.getBattlePanel().setButtonsEnabled(false);
+        final GameRecord record = GameRecord.of(myModel.getHero(), myModel.getDungeon(),
+                theWon, LocalDate.now());
+        saveRecord(record);
+        myView.getRoomPanel().showMessage("Final score: " + record.getScore()
+                + ". See File > High Scores.");
         myView.showGameOver(theWon);
         myView.showHiddenDungeon(myModel.getDungeon());
+    }
+
+    /**
+     * Stores a finished game in the high score table. If the database cannot
+     * be used, the player is told and the game goes on.
+     *
+     * @param theRecord the finished game
+     */
+    private void saveRecord(final GameRecord theRecord) {
+        try (SQLiteDatabase db = new SQLiteDatabase(SQLiteDatabase.DEFAULT_URL)) {
+            db.saveGameRecord(theRecord);
+        } catch (final IllegalStateException theException) {
+            myView.showError("Your score could not be saved. " + theException.getMessage());
+        }
+    }
+
+    /**
+     * Shows the best games and how many games were played and won
+     * (File > High Scores).
+     */
+    public void showHighScores() {
+        final List<GameRecord> records;
+        final int games;
+        final int wins;
+        try (SQLiteDatabase db = new SQLiteDatabase(SQLiteDatabase.DEFAULT_URL)) {
+            records = db.loadHighScores(HighScoresDialog.TABLE_SIZE);
+            games = db.countGames();
+            wins = db.countWins();
+        } catch (final IllegalStateException theException) {
+            myView.showError("The high scores could not be loaded. "
+                    + theException.getMessage());
+            return;
+        }
+        myView.showHighScores(records, games, wins);
     }
 
     /**

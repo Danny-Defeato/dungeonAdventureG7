@@ -8,17 +8,23 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.DateTimeException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Manages the SQLite database that stores monster statistics. On creation it
- * opens (or creates) the database file, creates the {@code monster_stats}
- * table if needed and fills it with the default Ogre, Gremlin and Skeleton
- * rows when the table is empty. All queries use {@link PreparedStatement}.
+ * Manages the SQLite database that stores monster statistics and the results
+ * of finished games. On creation it opens (or creates) the database file,
+ * creates the {@code monster_stats} and {@code game_results} tables if needed
+ * and fills {@code monster_stats} with the default Ogre, Gremlin and Skeleton
+ * rows when it is empty. All queries use {@link PreparedStatement}.
+ *
+ * <p>{@code game_results} holds one {@link GameRecord} per finished game and is
+ * read back for the high score table (extra credit).</p>
  *
  * @author Group 7 (Alex Douk)
- * @version 0.2
+ * @version 0.3
  */
 public class SQLiteDatabase implements AutoCloseable {
 
@@ -52,6 +58,34 @@ public class SQLiteDatabase implements AutoCloseable {
 
     private static final String TYPES_SQL =
             "SELECT type FROM monster_stats ORDER BY type";
+
+    private static final String CREATE_RESULTS_SQL =
+            "CREATE TABLE IF NOT EXISTS game_results ("
+            + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
+            + "heroName TEXT NOT NULL, "
+            + "heroClass TEXT NOT NULL, "
+            + "difficulty TEXT NOT NULL, "
+            + "won INTEGER NOT NULL, "
+            + "pillars INTEGER NOT NULL, "
+            + "monstersDefeated INTEGER NOT NULL, "
+            + "roomsExplored INTEGER NOT NULL, "
+            + "hitPointsLeft INTEGER NOT NULL, "
+            + "playedOn TEXT NOT NULL, "
+            + "score INTEGER NOT NULL)";
+
+    private static final String INSERT_RESULT_SQL =
+            "INSERT INTO game_results (heroName, heroClass, difficulty, won, "
+            + "pillars, monstersDefeated, roomsExplored, hitPointsLeft, playedOn, "
+            + "score) VALUES (?,?,?,?,?,?,?,?,?,?)";
+
+    /** Highest score first; among equal scores, the earlier game first. */
+    private static final String TOP_RESULTS_SQL =
+            "SELECT * FROM game_results ORDER BY score DESC, id ASC LIMIT ?";
+
+    private static final String COUNT_RESULTS_SQL = "SELECT COUNT(*) FROM game_results";
+
+    private static final String COUNT_WINS_SQL =
+            "SELECT COUNT(*) FROM game_results WHERE won = 1";
 
     private static final String OGRE_TYPE = "Ogre";
 
@@ -94,6 +128,7 @@ public class SQLiteDatabase implements AutoCloseable {
             myConnection = DriverManager.getConnection(theUrl);
             try (Statement st = myConnection.createStatement()) {
                 st.execute(CREATE_SQL);
+                st.execute(CREATE_RESULTS_SQL);
             }
             seedDefaultsIfEmpty();
         } catch (SQLException e) {
@@ -210,6 +245,82 @@ public class SQLiteDatabase implements AutoCloseable {
     }
 
     /**
+     * Stores the result of a finished game.
+     *
+     * @param theRecord the game's record, not null
+     * @throws IllegalArgumentException if the record is null
+     * @throws IllegalStateException if the database operation fails
+     */
+    public void saveGameRecord(final GameRecord theRecord) {
+        if (theRecord == null) {
+            throw new IllegalArgumentException("record must not be null");
+        }
+        try (PreparedStatement ps = myConnection.prepareStatement(INSERT_RESULT_SQL)) {
+            ps.setString(1, theRecord.getHeroName());
+            ps.setString(2, theRecord.getHeroClass());
+            ps.setString(3, theRecord.getDifficulty().name());
+            ps.setInt(4, theRecord.isWon() ? 1 : 0);
+            ps.setInt(5, theRecord.getPillars());
+            ps.setInt(6, theRecord.getMonstersDefeated());
+            ps.setInt(7, theRecord.getRoomsExplored());
+            ps.setInt(8, theRecord.getHitPointsLeft());
+            ps.setString(9, theRecord.getDate().toString());
+            ps.setInt(10, theRecord.getScore());
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not save the game result", e);
+        }
+    }
+
+    /**
+     * Loads the best games, highest score first. Among equal scores the game
+     * played first comes first.
+     *
+     * @param theLimit the most records to return, at least 1
+     * @return the records, never null
+     * @throws IllegalArgumentException if theLimit is less than 1
+     * @throws IllegalStateException if the database operation fails or a
+     *         stored row is not valid
+     */
+    public List<GameRecord> loadHighScores(final int theLimit) {
+        if (theLimit < 1) {
+            throw new IllegalArgumentException("limit must be at least 1");
+        }
+        final List<GameRecord> records = new ArrayList<>();
+        try (PreparedStatement ps = myConnection.prepareStatement(TOP_RESULTS_SQL)) {
+            ps.setInt(1, theLimit);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    records.add(readRecord(rs));
+                }
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not load the high scores", e);
+        }
+        return records;
+    }
+
+    /**
+     * Counts every finished game stored.
+     *
+     * @return the number of games
+     * @throws IllegalStateException if the database operation fails
+     */
+    public int countGames() {
+        return count(COUNT_RESULTS_SQL);
+    }
+
+    /**
+     * Counts the stored games the hero won.
+     *
+     * @return the number of games won
+     * @throws IllegalStateException if the database operation fails
+     */
+    public int countWins() {
+        return count(COUNT_WINS_SQL);
+    }
+
+    /**
      * Closes the database connection. Safe to call more than once.
      */
     @Override
@@ -232,6 +343,30 @@ public class SQLiteDatabase implements AutoCloseable {
                 insertMonsterStats(GREMLIN_TYPE, DEFAULT_GREMLIN);
                 insertMonsterStats(SKELETON_TYPE, DEFAULT_SKELETON);
             }
+        }
+    }
+
+    private int count(final String theSql) {
+        try (Statement st = myConnection.createStatement();
+             ResultSet rs = st.executeQuery(theSql)) {
+            return rs.next() ? rs.getInt(1) : 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException("Could not count the game results", e);
+        }
+    }
+
+    private static GameRecord readRecord(final ResultSet theRow) throws SQLException {
+        try {
+            return new GameRecord(theRow.getString("heroName"),
+                    theRow.getString("heroClass"),
+                    Difficulty.valueOf(theRow.getString("difficulty")),
+                    theRow.getInt("won") == 1, theRow.getInt("pillars"),
+                    theRow.getInt("monstersDefeated"), theRow.getInt("roomsExplored"),
+                    theRow.getInt("hitPointsLeft"),
+                    LocalDate.parse(theRow.getString("playedOn")),
+                    theRow.getInt("score"));
+        } catch (final IllegalArgumentException | DateTimeException e) {
+            throw new IllegalStateException("A stored game result is not valid", e);
         }
     }
 

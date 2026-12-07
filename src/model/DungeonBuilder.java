@@ -187,7 +187,9 @@ public class DungeonBuilder {
                 all.get(i).setMonster(myMonsterFactory.createRandom(myRng, false));
             }
         }
-        return new Dungeon(grid, entrance, exit);
+        final Dungeon dungeon = new Dungeon(grid, entrance, exit);
+        dungeon.setDifficulty(myDifficulty);
+        return dungeon;
     }
 
     /**
