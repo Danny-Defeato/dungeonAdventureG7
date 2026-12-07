@@ -13,7 +13,8 @@ import src.model.Monster;
 
 /**
  * Shown only during a battle: the monster's name and hit points, a battle
- * log, and the Attack, Special Skill and Healing Potion buttons (SRS 3.5).
+ * log, and the Attack, Special Skill, Healing Potion and Bomb buttons
+ * (SRS 3.5; the bomb is extra credit).
  *
  * @author Group 7 (Liiban Isse)
  * @version 0.1
@@ -44,9 +45,12 @@ public class BattlePanel extends JPanel {
     /** Uses a healing potion during the battle. */
     private final JButton myPotionButton = new JButton("Healing Potion");
 
+    /** Throws a bomb potion at the monster (extra credit). */
+    private final JButton myBombButton = new JButton("Bomb");
+
     /**
      * Creates the battle panel: the monster on top, the log in the middle
-     * and the three action buttons at the bottom.
+     * and the four action buttons at the bottom.
      */
     public BattlePanel() {
         super(new BorderLayout());
@@ -61,10 +65,11 @@ public class BattlePanel extends JPanel {
         myLog.setLineWrap(true);
         myLog.setWrapStyleWord(true);
 
-        final JPanel buttons = new JPanel(new GridLayout(1, 3));
+        final JPanel buttons = new JPanel(new GridLayout(2, 2));
         buttons.add(myAttackButton);
         buttons.add(mySpecialButton);
         buttons.add(myPotionButton);
+        buttons.add(myBombButton);
 
         add(monster, BorderLayout.NORTH);
         add(new JScrollPane(myLog), BorderLayout.CENTER);
@@ -77,16 +82,19 @@ public class BattlePanel extends JPanel {
      * @param theAttack runs when Attack is clicked
      * @param theSpecial runs when Special Skill is clicked
      * @param thePotion runs when Healing Potion is clicked
+     * @param theBomb runs when Bomb is clicked
      * @throws IllegalArgumentException if any action is null
      */
     public void setActions(final Runnable theAttack, final Runnable theSpecial,
-                           final Runnable thePotion) {
-        if (theAttack == null || theSpecial == null || thePotion == null) {
+                           final Runnable thePotion, final Runnable theBomb) {
+        if (theAttack == null || theSpecial == null || thePotion == null
+                || theBomb == null) {
             throw new IllegalArgumentException("battle actions must not be null");
         }
         myAttackButton.addActionListener(e -> theAttack.run());
         mySpecialButton.addActionListener(e -> theSpecial.run());
         myPotionButton.addActionListener(e -> thePotion.run());
+        myBombButton.addActionListener(e -> theBomb.run());
     }
 
     /**
@@ -131,8 +139,17 @@ public class BattlePanel extends JPanel {
     public void setPotionEnabled(final boolean theHasPotion) {
         myPotionButton.setEnabled(theHasPotion);
     }
+
     /**
-     * Enables or disables all three battle buttons, for example after the
+     * Enables or disables the Bomb button.
+     *
+     * @param theHasBomb whether the hero has a bomb potion
+     */
+    public void setBombEnabled(final boolean theHasBomb) {
+        myBombButton.setEnabled(theHasBomb);
+    }
+    /**
+     * Enables or disables all four battle buttons, for example after the
      * battle has ended.
      *
      * @param theEnabled whether the buttons can be clicked
@@ -141,5 +158,6 @@ public class BattlePanel extends JPanel {
         myAttackButton.setEnabled(theEnabled);
         mySpecialButton.setEnabled(theEnabled);
         myPotionButton.setEnabled(theEnabled);
+        myBombButton.setEnabled(theEnabled);
     }
 }

@@ -54,6 +54,9 @@ public abstract class Hero extends DungeonCharacter {
     /** The number of vision potions the hero carries. */
     private int myVisionPotions;
 
+    /** The number of bomb potions the hero carries (extra credit). */
+    private int myBombPotions;
+
     /** The Pillars of OO the hero has found, in the order found. */
     private final List<Pillar> myPillars;
 
@@ -171,6 +174,44 @@ public abstract class Hero extends DungeonCharacter {
             myVisionPotions--;
         }
         return used;
+    }
+
+    /**
+     * Throws one bomb potion at a monster. The bomb always hits and deals
+     * {@link BombPotion#MIN_DAMAGE} to {@link BombPotion#MAX_DAMAGE} damage.
+     *
+     * @param theTarget the monster to throw the bomb at, not null
+     * @param theRng the shared source of randomness, not null
+     * @return the damage dealt, or 0 if the hero had no bomb
+     * @throws IllegalArgumentException if either argument is null
+     */
+    public int useBombPotion(final Monster theTarget, final Random theRng) {
+        if (theTarget == null || theRng == null) {
+            throw new IllegalArgumentException("target and rng must not be null");
+        }
+        int damage = 0;
+        if (myBombPotions > 0) {
+            myBombPotions--;
+            damage = BombPotion.rollDamage(theRng);
+            theTarget.takeDamage(damage);
+        }
+        return damage;
+    }
+
+    /**
+     * Adds one bomb potion to the hero's inventory.
+     */
+    public void addBombPotion() {
+        myBombPotions++;
+    }
+
+    /**
+     * Returns the number of bomb potions the hero carries.
+     *
+     * @return the bomb potion count
+     */
+    public int getBombPotions() {
+        return myBombPotions;
     }
 
     /**
@@ -336,6 +377,7 @@ public abstract class Hero extends DungeonCharacter {
     protected final void carryOverFrom(final Hero theHero) {
         myHealingPotions = theHero.myHealingPotions;
         myVisionPotions = theHero.myVisionPotions;
+        myBombPotions = theHero.myBombPotions;
         myPillars.addAll(theHero.myPillars);
         myVictories = theHero.myVictories;
     }

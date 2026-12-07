@@ -19,7 +19,8 @@ import java.util.Random;
  *
  * <p>Every room other than the entrance, exit and pillar rooms independently
  * has a {@link #ITEM_CHANCE} chance of a healing potion, of a vision potion and
- * of a pit (FR-GEN-4), so one room can hold several. Pillar rooms hold only
+ * of a pit (FR-GEN-4), and a {@link #BOMB_CHANCE} chance of a bomb potion
+ * (extra credit), so one room can hold several. Pillar rooms hold only
  * their pillar, so the pillar's letter always shows on the map.
  *
  * <p>{@link #setDifficulty(Difficulty)} changes the size, the monster, potion
@@ -48,6 +49,9 @@ public class DungeonBuilder {
 
     /** Chance that a wall between two rooms is opened after carving. */
     public static final double EXTRA_DOOR_CHANCE = 0.08;
+
+    /** Chance that an ordinary room holds a bomb potion, on every difficulty. */
+    public static final double BOMB_CHANCE = 0.05;
 
     /** Position in the shuffled room list of the entrance. */
     private static final int ENTRANCE_INDEX = 0;
@@ -186,7 +190,10 @@ public class DungeonBuilder {
         return new Dungeon(grid, entrance, exit);
     }
 
-    /** Each of a healing potion, a vision potion and a pit is placed independently. */
+    /**
+     * Each of a healing potion, a vision potion, a pit and a bomb potion is
+     * placed independently.
+     */
     private void placeItems(final Room theRoom) {
         if (myRng.nextDouble() < myDifficulty.getPotionChance()) {
             theRoom.addItem(new HealthPotion());
@@ -196,6 +203,9 @@ public class DungeonBuilder {
         }
         if (myRng.nextDouble() < myDifficulty.getPitChance()) {
             theRoom.addItem(new Pit(myDifficulty.getPitMaxDamage()));
+        }
+        if (myRng.nextDouble() < BOMB_CHANCE) {
+            theRoom.addItem(new BombPotion());
         }
     }
 

@@ -50,7 +50,8 @@ public class HiddenDungeonView extends JDialog {
     /** The explanation of the symbols, shown under the map. */
     private static final String LEGEND = "@ hero   i entrance   O exit   "
             + "A E I P pillars" + LINE_BREAK
-            + "H healing potion   V vision potion   X pit   M multiple items"
+            + "H healing potion   V vision potion   B bomb potion   X pit" + LINE_BREAK
+            + "M multiple items"
             + LINE_BREAK + "* wall   - | door";
 
     /**

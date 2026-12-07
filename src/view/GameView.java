@@ -66,12 +66,13 @@ public class GameView extends JFrame {
     private static final String INSTRUCTIONS_TEXT =
             "Find the four Pillars of OO (A, E, I, P) and reach the exit.\n"
                     + "Move with the direction buttons, the arrow keys or W, A, S, D.\n"
-                    + "Avoid pits, collect potions, and defeat monsters.";
+                    + "Avoid pits, collect potions, and defeat monsters.\n"
+                    + "Bomb potions (B) deal massive damage to a monster in a battle.";
 
     /** Explains the map symbols. */
     private static final String MAP_LEGEND =
             "  @ hero   i entrance   O exit   A E I P pillars   "
-                    + "H healing   V vision   X pit   M multiple";
+                    + "H healing   V vision   B bomb   X pit   M multiple";
 
     /** Title of the end-of-game dialog. */
     private static final String GAME_OVER_TITLE = "Game Over";
