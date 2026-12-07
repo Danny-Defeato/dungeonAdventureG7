@@ -502,7 +502,6 @@ ISSUES
 
 ISSUES
 - Bomb potion touched Hero and Battle (John) and BattlePanel (Liiban).
-- The UML still needs the new classes (DAT-43).
 
 ## John Nguyen
 
