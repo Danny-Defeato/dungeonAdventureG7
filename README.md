@@ -488,7 +488,26 @@ ISSUES
 
 
 
+# Group 7 Iteration 6 (Nov 30 - Dec 6, 2026)
+
+## Alex Douk
+- High scores and game stats, extra credit (4h): every finished game is saved
+  to a game_results table in SQLite. File > High Scores shows the top 10
+  games and how many were played and won. The score is scaled by difficulty.
+- Bomb potion, extra credit (3h): a new potion (B on the map) the hero picks
+  up and throws in a battle for 80-120 damage, using a new Bomb button.
+- Fixed the difficulty choice being ignored after File > New Game (0.25h).
+- Final presentation slide template (1h).
+- 28 new tests, 230 passing.
+
+ISSUES
+- Bomb potion touched Hero and Battle (John) and BattlePanel (Liiban).
+- The UML still needs the new classes (DAT-43).
+
+## John Nguyen
 
 
 ## Nathan Chiu
 - DAT - 61: Added Music and volume slider for the game.
+
+## Liiban Isse
