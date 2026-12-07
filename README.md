@@ -510,3 +510,10 @@ ISSUES
 - DAT - 61: Added Music and volume slider for the game.
 
 ## Liiban Isse
+WORK COMPLETED
+ 
+Battle panel and game over: added a battle panel with the monster's HP, a battle log and Attack, Special and Potion buttons. Win or lose shows a popup and the full map (4 hours).
+Save/Load menus: File > Save and Load use .dsav files and the GameMemento class (3 hours).
+File > New Game: confirms, then starts a fresh game in a new window (3 hours).
+ISSUES IN ITERATION 6
+
