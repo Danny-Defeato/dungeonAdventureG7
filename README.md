@@ -504,7 +504,25 @@ ISSUES
 - Bomb potion touched Hero and Battle (John) and BattlePanel (Liiban).
 
 ## John Nguyen
+- Win condition (10 min): added the win condition code back to GameModel after
+  it was lost in a merge.
+- GameMemento (4h): implemented GameMemento and hooked it up to GameModel for
+  saving and loading. Also raised the healing potion range to 25-50 HP.
+- Hero evolution, extra credit (4h): heroes evolve after 2 wins and are fully
+  healed. Warrior becomes Champion, Priestess becomes Archpriestess and Thief
+  becomes Assassin, each with a new special skill and a passive perk. Also changed
+  magic strings in the model into constants.
+- JUnit tests (3h): added EvolutionTest, GameMementoTest and RNGTest (56 new
+  tests). Fixed the old potion test in CharacterTest.
+- Fixed the music stacking on File > New Game.
+- Hid the room's Use Healing Potion button during battles, since we didn't need
+  to have two buttons that do the same thing (BattlePanel also has a healing potion button).
 
+ISSUES
+- The music fix touched DungeonAdventure (Liiban and Nathan). Hiding the
+  healing button touched GameController and RoomPanel (Liiban).
+- Tried a Defend action, then removed it due to uncertainty of how much an effect
+  it would have on the gameplay.
 
 ## Nathan Chiu
 - DAT - 61: Added Music and volume slider for the game.
@@ -515,5 +533,6 @@ WORK COMPLETED
 Battle panel and game over: added a battle panel with the monster's HP, a battle log and Attack, Special and Potion buttons. Win or lose shows a popup and the full map (4 hours).
 Save/Load menus: File > Save and Load use .dsav files and the GameMemento class (3 hours).
 File > New Game: confirms, then starts a fresh game in a new window (3 hours).
+
 ISSUES IN ITERATION 6
 
