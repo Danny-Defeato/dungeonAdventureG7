@@ -132,8 +132,10 @@ public class GameController implements PropertyChangeListener {
      */
     private void playBattleRound(final Battle.Action theAction) {
         if (myModel.isInBattle()) {
+            final Monster monster = myModel.getDungeon().getHeroRoom().getMonster();
             final String log = myModel.battleRound(theAction);
             myView.getBattlePanel().appendLog(log);
+            myView.getBattlePanel().showMonster(monster);
             if (!myModel.isInBattle()) {
                 myView.getBattlePanel().setButtonsEnabled(false);
             }
