@@ -514,6 +514,8 @@ ISSUES
   magic strings in the model into constants.
 - DAT-70 JUnit tests (3h): added EvolutionTest, GameMementoTest and RNGTest (56 new
   tests). Fixed the old potion test in CharacterTest.
+- DAT-71 Monster HP bar fix (10 min): the battle panel's HP bar did not drop to 0 when
+  the monster died. The controller now shows the monster after every round.
 - Fixed the music stacking on File > New Game.
 - Hid the room's Use Healing Potion button during battles, since we didn't need
   to have two buttons that do the same thing (BattlePanel also has a healing potion button).
