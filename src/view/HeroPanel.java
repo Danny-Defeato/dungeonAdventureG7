@@ -55,7 +55,8 @@ public class HeroPanel extends JPanel {
         myHitPointBar.setString("HP " + theHero.getHitPoints()
                 + " / " + theHero.getMaxHitPoints());
         myPotionLabel.setText("Healing potions: " + theHero.getHealingPotions()
-                + "   Vision potions: " + theHero.getVisionPotions());
+                + "   Vision potions: " + theHero.getVisionPotions()
+                + "   Bombs: " + theHero.getBombPotions());
         myPillarLabel.setText("Pillars: " + pillarText(theHero.getPillars()));
     }
 

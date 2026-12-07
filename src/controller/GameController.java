@@ -59,7 +59,8 @@ public class GameController implements PropertyChangeListener {
         myView.getBattlePanel().setActions(
                 () -> playBattleRound(Battle.Action.ATTACK),
                 () -> playBattleRound(Battle.Action.SPECIAL),
-                () -> playBattleRound(Battle.Action.POTION));
+                () -> playBattleRound(Battle.Action.POTION),
+                () -> playBattleRound(Battle.Action.BOMB));
         myView.setHiddenViewAction(() -> myView.showHiddenDungeon(myModel.getDungeon()));
         myView.setSaveLoadActions(this::saveGame, this::loadGame);
         myView.setNewGameAction(this::newGame);
@@ -259,6 +260,7 @@ public class GameController implements PropertyChangeListener {
         if (myModel.isInBattle() && monster != null) {
             myView.getBattlePanel().showMonster(monster);
             myView.getBattlePanel().setPotionEnabled(hero.getHealingPotions() > 0);
+            myView.getBattlePanel().setBombEnabled(hero.getBombPotions() > 0);
         }
     }
 }

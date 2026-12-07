@@ -123,6 +123,7 @@ class DungeonBuilderTest {
         int healing = 0;
         int vision = 0;
         int pits = 0;
+        int bombs = 0;
         for (long seed = 0; seed < 200; seed++) {
             final Dungeon d = build(seed, 6, 6);
             for (int r = 0; r < 6; r++) {
@@ -139,6 +140,8 @@ class DungeonBuilderTest {
                             vision++;
                         } else if (item instanceof Pit) {
                             pits++;
+                        } else if (item instanceof BombPotion) {
+                            bombs++;
                         } else {
                             fail("unexpected item " + item);
                         }
@@ -150,6 +153,8 @@ class DungeonBuilderTest {
             final double share = (double) found / ordinary;
             assertTrue(share > 0.07 && share < 0.13, "share was " + share);
         }
+        final double bombShare = (double) bombs / ordinary;
+        assertTrue(bombShare > 0.03 && bombShare < 0.07, "bomb share was " + bombShare);
     }
 
     @Test

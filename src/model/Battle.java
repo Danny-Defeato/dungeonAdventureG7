@@ -9,8 +9,8 @@ import java.util.Random;
  *
  * <p>In each round the player chooses one action. A normal attack is made
  * (hero speed divided by monster speed) times, rounded down, with a minimum
- * of 1. The special skill or a healing potion replaces the hero's normal
- * attacks for the round. The monster then attacks once.
+ * of 1. The special skill, a healing potion or a bomb potion replaces the
+ * hero's normal attacks for the round. The monster then attacks once.
  *
  * <p>Every attack, miss, block, heal and the result of the battle is added
  * to the log.
@@ -22,6 +22,12 @@ public class Battle {
 
     /** Log line when the hero has no healing potion. */
     private static final String NO_POTIONS_FORMAT = "%s has no healing potions.\n";
+
+    /** Log line when the hero has no bomb potion. */
+    private static final String NO_BOMBS_FORMAT = "%s has no bomb potions.\n";
+
+    /** Log line when the hero throws a bomb. */
+    private static final String BOMB_FORMAT = "%s throws a bomb at %s for %d damage!\n";
 
     /** Log line that starts a round. */
     private static final String ROUND_FORMAT = "Round %d\n";
@@ -50,7 +56,9 @@ public class Battle {
         /** The hero's special skill, which replaces the normal attacks. */
         SPECIAL,
         /** A healing potion, which replaces the normal attacks. */
-        POTION
+        POTION,
+        /** A bomb potion, which replaces the normal attacks (extra credit). */
+        BOMB
     }
 
     /** The hero in the fight. */
@@ -91,8 +99,9 @@ public class Battle {
     /**
      * Plays one round. The hero acts first and then the monster attacks
      * once. Attacks stop as soon as either side faints, so a monster the
-     * hero defeats does not get to attack. If the player chooses a potion
-     * and the hero has none, nothing happens and the round is not used.
+     * hero defeats does not get to attack. If the player chooses a healing
+     * or bomb potion and the hero has none, nothing happens and the round is
+     * not used.
      *
      * @param theAction what the player chooses for the hero this round
      * @return the battle log for the round, one event per line
@@ -108,6 +117,8 @@ public class Battle {
         final StringBuilder log = new StringBuilder();
         if (theAction == Action.POTION && myHero.getHealingPotions() == 0) {
             log.append(String.format(NO_POTIONS_FORMAT, myHero.getName()));
+        } else if (theAction == Action.BOMB && myHero.getBombPotions() == 0) {
+            log.append(String.format(NO_BOMBS_FORMAT, myHero.getName()));
         } else {
             myRounds++;
             log.append(String.format(ROUND_FORMAT, myRounds));
@@ -202,6 +213,12 @@ public class Battle {
             myHero.useHealingPotion(myRng);
             theLog.append(String.format(POTION_FORMAT, myHero.getName(),
                     myHero.getHitPoints() - before));
+        } else if (theAction == Action.BOMB) {
+            final int before = myMonster.getHitPoints();
+            final int damage = myHero.useBombPotion(myMonster, myRng);
+            theLog.append(String.format(BOMB_FORMAT, myHero.getName(),
+                    myMonster.getName(), damage));
+            monsterTriesToHeal(before, theLog);
         } else {
             final int attacks = heroAttacksPerRound();
             for (int i = 0; i < attacks && myMonster.isAlive(); i++) {
