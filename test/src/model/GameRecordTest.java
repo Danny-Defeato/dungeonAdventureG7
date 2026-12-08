@@ -152,8 +152,8 @@ class GameRecordTest {
     void difficultySurvivesSaveAndLoad() {
         final GameModel model = new GameModel(new Warrior("Hero"),
                 buildDungeon(Difficulty.HARD), new Random(1));
-        final GameMemento memento = model.createMemento();
-        assertEquals(Difficulty.HARD, memento.getDungeon().getDifficulty());
+        final SavedGame savedGame = model.createSavedGame();
+        assertEquals(Difficulty.HARD, savedGame.getDungeon().getDifficulty());
     }
 
     // ---- database ----

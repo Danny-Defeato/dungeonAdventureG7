@@ -13,16 +13,17 @@ import java.io.Serializable;
 
 /**
  * A copy of the hero and the dungeon at one moment, used to save and restore a
- * game (Memento pattern). It can also be written to a file and read back.
+ * game. It uses Java serialization, so it can be copied in memory and also
+ * written to a file and read back.
  *
- * <p>Changing the game afterwards does not change the copy. Make one with
- * {@link GameModel#createMemento()} and go back to it with
- * {@link GameModel#restore(GameMemento)}.
+ * <p>Changing the game after wards does not change the copy. Make one with
+ * {@link GameModel#createSavedGame()} and go back to it with
+ * {@link GameModel#restore(SavedGame)}.
  *
  * @author Group 7 (John Nguyen)
- * @version 0.1
+ * @version 0.2
  */
-public class GameMemento implements Serializable {
+public class SavedGame implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -47,7 +48,7 @@ public class GameMemento implements Serializable {
      * @throws IllegalArgumentException if either argument is null
      * @throws IllegalStateException if the copy could not be made
      */
-    GameMemento(final Hero theHero, final Dungeon theDungeon) {
+    SavedGame(final Hero theHero, final Dungeon theDungeon) {
         if (theHero == null || theDungeon == null) {
             throw new IllegalArgumentException("hero and dungeon must not be null");
         }
@@ -115,16 +116,16 @@ public class GameMemento implements Serializable {
      * @throws IllegalArgumentException if the file is null
      * @throws IOException if the file could not be read or is not a saved game
      */
-    public static GameMemento load(final File theFile) throws IOException {
+    public static SavedGame load(final File theFile) throws IOException {
         if (theFile == null) {
             throw new IllegalArgumentException("file must not be null");
         }
         try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(theFile))) {
             final Object saved = in.readObject();
-            if (!(saved instanceof GameMemento)) {
+            if (!(saved instanceof SavedGame)) {
                 throw new IOException(NOT_A_SAVE_TEXT);
             }
-            return (GameMemento) saved;
+            return (SavedGame) saved;
         } catch (final ClassNotFoundException theException) {
             throw new IOException(NOT_A_SAVE_TEXT, theException);
         }
