@@ -329,30 +329,30 @@ public class GameModel {
      * Takes a snapshot of the hero and the dungeon as they are now. The
      * snapshot is a copy, so it does not change as the game goes on.
      *
-     * @return a memento of the game
+     * @return a saved game with copies of the hero and dungeon
      * @throws IllegalStateException if the game is over
      */
-    public GameMemento createMemento() {
+    public SavedGame createSavedGame() {
         if (myGameOver) {
             throw new IllegalStateException("a finished game cannot be saved");
         }
-        return new GameMemento(myHero, myDungeon);
+        return new SavedGame(myHero, myDungeon);
     }
 
     /**
-     * Puts the game back the way it was in a memento. Afterward, it tells the
-     * listeners about the hero's room, and starts the battle again if a
-     * monster is in that room. The memento is copied, so it can be restored
-     * more than once.
+     * Puts the game back the way it was in a saved game. Afterward, it tells
+     * the listeners about the hero's room, and starts the battle again if a
+     * monster is in that room. The saved game is copied, so it can be
+     * restored more than once.
      *
-     * @param theMemento the snapshot to go back to, not null
-     * @throws IllegalArgumentException if the memento is null
+     * @param theSavedGame the saved game to go back to, not null
+     * @throws IllegalArgumentException if the saved game is null
      */
-    public void restore(final GameMemento theMemento) {
-        if (theMemento == null) {
-            throw new IllegalArgumentException("memento must not be null");
+    public void restore(final SavedGame theSavedGame) {
+        if (theSavedGame == null) {
+            throw new IllegalArgumentException("saved game must not be null");
         }
-        final GameMemento copy = new GameMemento(theMemento.getHero(), theMemento.getDungeon());
+        final SavedGame copy = new SavedGame(theSavedGame.getHero(), theSavedGame.getDungeon());
         myHero = copy.getHero();
         myDungeon = copy.getDungeon();
         myCurrentMonster = null;

@@ -253,8 +253,8 @@ class EvolutionTest {
         for (int i = 0; i < Hero.VICTORIES_TO_EVOLVE; i++) {
             enterAndWin(model);
         }
-        final GameMemento memento = model.createMemento();
-        model.restore(memento);
+        final SavedGame savedGame = model.createSavedGame();
+        model.restore(savedGame);
         assertEquals("Champion", model.getHero().getClass().getSimpleName());
         assertEquals(Hero.VICTORIES_TO_EVOLVE, model.getHero().getVictories());
     }

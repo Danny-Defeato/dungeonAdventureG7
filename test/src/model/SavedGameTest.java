@@ -17,12 +17,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * Tests for {@link GameMemento} and for the save and restore methods of
+ * Tests for {@link SavedGame} and for the save and restore methods of
  * {@link GameModel}.
  *
  * @author Group 7 (John Nguyen)
  */
-class GameMementoTest {
+class SavedGameTest {
 
     /** The hero's name. */
     private static final String HERO_NAME = "Conan";
@@ -55,7 +55,7 @@ class GameMementoTest {
         myEnd.addDoor(Direction.WEST);
         myModel = new GameModel(new Warrior(HERO_NAME), new Dungeon(grid, myStart, myEnd),
                 new Random(42));
-        myFile = File.createTempFile("memento", ".sav");
+        myFile = File.createTempFile("savedgame", ".sav");
     }
 
     @AfterEach
@@ -67,12 +67,12 @@ class GameMementoTest {
     @Test
     void nullHeroOrDungeonIsRejected() {
         assertThrows(IllegalArgumentException.class,
-                () -> new GameMemento(null, myModel.getDungeon()));
+                () -> new SavedGame(null, myModel.getDungeon()));
         assertThrows(IllegalArgumentException.class,
-                () -> new GameMemento(myModel.getHero(), null));
+                () -> new SavedGame(myModel.getHero(), null));
     }
 
-    /** Checks that a null memento is rejected. */
+    /** Checks that a null saved game is rejected. */
     @Test
     void restoringNullIsRejected() {
         assertThrows(IllegalArgumentException.class,
@@ -83,9 +83,9 @@ class GameMementoTest {
     @Test
     void snapshotIsACopy() {
         final int before = myModel.getHero().getHitPoints();
-        final GameMemento memento = myModel.createMemento();
+        final SavedGame savedGame = myModel.createSavedGame();
         myModel.getHero().setHitPoints(1);
-        myModel.restore(memento);
+        myModel.restore(savedGame);
         assertEquals(before, myModel.getHero().getHitPoints());
     }
 
@@ -93,10 +93,10 @@ class GameMementoTest {
     @Test
     void restoreBringsBackThePosition() {
         myModel.move(Direction.EAST);
-        final GameMemento memento = myModel.createMemento();
+        final SavedGame savedGame = myModel.createSavedGame();
         myModel.move(Direction.WEST);
         assertEquals(0, myModel.getDungeon().getHeroCol());
-        myModel.restore(memento);
+        myModel.restore(savedGame);
         assertEquals(1, myModel.getDungeon().getHeroCol());
     }
 
@@ -104,20 +104,20 @@ class GameMementoTest {
     @Test
     void restorePutsInNewObjects() {
         final Hero before = myModel.getHero();
-        myModel.restore(myModel.createMemento());
+        myModel.restore(myModel.createSavedGame());
         assertNotSame(before, myModel.getHero());
         assertEquals(HERO_NAME, myModel.getHero().getName());
     }
 
-    /** Checks that one memento can be restored more than once. */
+    /** Checks that one saved game can be restored more than once. */
     @Test
     void restoreWorksMoreThanOnce() {
-        final GameMemento memento = myModel.createMemento();
+        final SavedGame savedGame = myModel.createSavedGame();
         myModel.getHero().setHitPoints(1);
-        myModel.restore(memento);
+        myModel.restore(savedGame);
         final int first = myModel.getHero().getHitPoints();
         myModel.getHero().setHitPoints(1);
-        myModel.restore(memento);
+        myModel.restore(savedGame);
         assertEquals(first, myModel.getHero().getHitPoints());
         assertTrue(first > 1);
     }
@@ -133,7 +133,7 @@ class GameMementoTest {
                 value[0] = event.getNewValue();
             }
         });
-        myModel.restore(myModel.createMemento());
+        myModel.restore(myModel.createSavedGame());
         assertEquals(1, count[0]);
         assertSame(myModel.getDungeon().getHeroRoom(), value[0]);
     }
@@ -144,10 +144,10 @@ class GameMementoTest {
         myModel.move(Direction.EAST);
         myModel.move(Direction.EAST);
         assertTrue(myModel.isInBattle());
-        final GameMemento memento = myModel.createMemento();
+        final SavedGame savedGame = myModel.createSavedGame();
         final GameModel other = new GameModel(new Warrior("Other"), myModel.getDungeon(),
                 new Random(1));
-        other.restore(memento);
+        other.restore(savedGame);
         assertTrue(other.isInBattle());
         assertEquals(HERO_NAME, other.getHero().getName());
     }
@@ -155,7 +155,7 @@ class GameMementoTest {
     /** Checks that a game saved with no monster nearby is not in a battle. */
     @Test
     void restoreOutsideABattleHasNoBattle() {
-        myModel.restore(myModel.createMemento());
+        myModel.restore(myModel.createSavedGame());
         assertFalse(myModel.isInBattle());
     }
 
@@ -163,14 +163,14 @@ class GameMementoTest {
     @Test
     void restoreEndsTheGameOver() {
         myEnd.setMonster(new Ogre("Killer", new MonsterStats(5000, 400, 400, 1, 1.0, 0.0, 0, 0)));
-        final GameMemento memento = myModel.createMemento();
+        final SavedGame savedGame = myModel.createSavedGame();
         myModel.move(Direction.EAST);
         myModel.move(Direction.EAST);
         for (int round = 0; myModel.isInBattle() && round < 100; round++) {
             myModel.heroAttack();
         }
         assertTrue(myModel.isGameOver());
-        myModel.restore(memento);
+        myModel.restore(savedGame);
         assertFalse(myModel.isGameOver());
         assertFalse(myModel.isGameWon());
         assertEquals(0, myModel.getDungeon().getHeroCol());
@@ -189,7 +189,7 @@ class GameMementoTest {
         }
         assertTrue(myModel.isGameOver());
         assertThrows(IllegalStateException.class,
-                () -> myModel.createMemento());
+                () -> myModel.createSavedGame());
     }
 
     /** Checks that a saved game can be read back from a file and restored. */
@@ -197,10 +197,10 @@ class GameMementoTest {
     void saveAndLoadRoundTrip() throws IOException {
         myModel.move(Direction.EAST);
         myModel.getHero().setHitPoints(50);
-        myModel.createMemento().save(myFile);
+        myModel.createSavedGame().save(myFile);
         myModel.getHero().setHitPoints(1);
         myModel.move(Direction.WEST);
-        myModel.restore(GameMemento.load(myFile));
+        myModel.restore(SavedGame.load(myFile));
         assertEquals(50, myModel.getHero().getHitPoints());
         assertEquals(1, myModel.getDungeon().getHeroCol());
         assertEquals(HERO_NAME, myModel.getHero().getName());
@@ -213,17 +213,17 @@ class GameMementoTest {
             out.writeObject("just some text");
         }
         final IOException problem = assertThrows(IOException.class,
-                () -> GameMemento.load(myFile));
+                () -> SavedGame.load(myFile));
         assertEquals("This file is not a saved game.", problem.getMessage());
     }
 
     /** Checks that a null file is rejected when saving and when loading. */
     @Test
     void nullFileIsRejected() {
-        final GameMemento memento = myModel.createMemento();
+        final SavedGame savedGame = myModel.createSavedGame();
         assertThrows(IllegalArgumentException.class,
-                () -> memento.save(null));
+                () -> savedGame.save(null));
         assertThrows(IllegalArgumentException.class,
-                () -> GameMemento.load(null));
+                () -> SavedGame.load(null));
     }
 }

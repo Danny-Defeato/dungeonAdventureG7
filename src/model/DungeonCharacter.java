@@ -1,5 +1,6 @@
 package src.model;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Random;
 
@@ -16,6 +17,9 @@ import java.util.Random;
  * @version 0.2
  */
 public abstract class DungeonCharacter implements Serializable {
+
+    @Serial
+    private static final long serialVersionUID = 1L;
 
     /** Log line for an attack that hits. */
     private static final String HIT_FORMAT = "%s hits %s for %d damage.";

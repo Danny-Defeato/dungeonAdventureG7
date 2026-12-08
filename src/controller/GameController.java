@@ -11,12 +11,12 @@ import javax.swing.SwingUtilities;
 import src.model.Battle;
 import src.model.Direction;
 import src.model.Dungeon;
-import src.model.GameMemento;
 import src.model.GameModel;
 import src.model.GameRecord;
 import src.model.Hero;
 import src.model.Monster;
 import src.model.SQLiteDatabase;
+import src.model.SavedGame;
 import src.view.HighScoresDialog;
 import src.view.GameView;
 
@@ -156,7 +156,7 @@ public class GameController implements PropertyChangeListener {
             final File file = myView.chooseSaveFile();
             if (file != null) {
                 try {
-                    myModel.createMemento().save(file);
+                    myModel.createSavedGame().save(file);
                     myView.getRoomPanel().showMessage("Game saved to " + file.getName() + ".");
                 } catch (final IOException theException) {
                     myView.showError("The game could not be saved. " + theException.getMessage());
@@ -173,7 +173,7 @@ public class GameController implements PropertyChangeListener {
         final File file = myView.chooseLoadFile();
         if (file != null) {
             try {
-                myModel.restore(GameMemento.load(file));
+                myModel.restore(SavedGame.load(file));
                 myView.getRoomPanel().showMessage("Game loaded from " + file.getName() + ".");
             } catch (final IOException | IllegalStateException theException) {
                 myView.showError("That file could not be loaded. " + theException.getMessage());
